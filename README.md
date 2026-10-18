@@ -1,0 +1,74 @@
+# HDR Screenshot Assistant
+
+[English](#english) | [中文](#中文)
+
+## English
+
+A lightweight Windows x64 tray app for capturing HDR screens as shareable, tone-mapped SDR PNGs. Capture a region or the primary screen, annotate, mosaic, copy, and save—all locally. Store requirement: Windows 10 version 2004 (build 19041) or later, including Windows 11, x64.
+
+[Microsoft Store — awaiting availability](https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-en) · [Website](https://yinjunonly.github.io/hdr-screenshot-assistant/) · [Support / issues](https://github.com/yinjunonly/hdr-screenshot-assistant/issues)
+
+### Features
+
+- Region capture opens the selection/editor flow; fullscreen editing is optional.
+- Draw annotations, apply pixel mosaic, undo/redo, then copy or save a PNG.
+- Image tone controls affect captured pixels only, not your display settings.
+- Configurable global shortcuts, a light/dark tray menu, and optional start with Windows (off by default).
+- English, Simplified Chinese, Traditional Chinese, German, Japanese, Korean and Russian; Auto follows Windows.
+
+### Everyday use
+
+Open settings from the tray, choose region or fullscreen capture, or configure shortcuts. Defaults are Ctrl+Alt+S (region) and Ctrl+Alt+Shift+S (fullscreen); shortcut conflicts may prevent registration. OK saves and hides settings, Apply saves without hiding, and Cancel/Escape/close discards unapplied edits. Closing settings keeps tray capture available; choose Exit in the tray to quit.
+
+Automatic clipboard copy and fullscreen editor are enabled by default and configurable. There is no capture-history browser or reopen-last action. Temporary BMPs support the current capture/editor workflow; they are not a private encrypted photo library.
+
+Multi-monitor limitation: restart the app after changing the primary display. The running capture helper does not dynamically switch its capture target to a newly selected primary display.
+
+### Color and privacy
+
+Output is SDR PNG, not a full-HDR archival format. Tone mapping changes brightness/color; it cannot promise exact original HDR reproduction or remove source text-rendering color fringes. Results depend on Windows/monitor HDR configuration and calibration. The app does not change monitor brightness or Windows SDR brightness and does not replace Windows HDR Calibration.
+
+No account, telemetry, cloud image storage or network image upload is used. Settings live in the user's Windows registry; capture/edit temporary BMPs remain local. The automatic clipboard preference can put captured content on the Windows clipboard; Windows clipboard history/sync and other apps are outside this app's control. See [privacy](https://yinjunonly.github.io/hdr-screenshot-assistant/privacy.html).
+
+### Build and verify
+
+Windows x64, MinGW-w64 g++, and the Windows SDK are required. Build locally:
+
+~~~powershell
+powershell -ExecutionPolicy Bypass -File .\build.ps1
+powershell -ExecutionPolicy Bypass -File .\verify.ps1
+~~~
+
+The three executables are emitted to bin/. Command/settings tests use an isolated registry hive; image/render tests use synthetic fixtures. Optional native GUI contracts use -IncludeGuiTests on verify.ps1 and do not establish physical mixed-monitor behavior. Live capture/clipboard/startup tests need separate consent. MSIX packaging requires explicit confirmed Partner Center identity arguments and runs the complete verification gate; it never signs, installs or uploads automatically.
+
+### License and availability
+
+Source is [MIT](LICENSE), retaining upstream contributors' copyright. Adapted Fluent icon notices are in [third-party notices](res/THIRD_PARTY_NOTICES.md). The Microsoft Store distribution is a paid one-time purchase, with no trial. Source availability does not promise a free prebuilt binary download; no binary GitHub release is currently offered.
+
+## 中文
+
+轻量 Windows x64 托盘截图工具：将 HDR 屏幕内容映射为便于分享的 SDR PNG，支持区域/主屏全屏截图、标注、马赛克、复制和保存，处理均在本机完成。Store 版本要求 Windows 10 2004（内部版本19041）或更新系统（含 Windows 11），x64。
+
+[Microsoft Store（等待上架）](https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-zh) · [产品网站](https://yinjunonly.github.io/hdr-screenshot-assistant/) · [问题反馈](https://github.com/yinjunonly/hdr-screenshot-assistant/issues)
+
+### 功能与使用
+
+- 区域截图始终打开选区编辑器；全屏截图可选择是否打开编辑器。
+- 支持标注、像素马赛克、撤销/重做，以及复制或保存 PNG。
+- 默认区域快捷键 Ctrl+Alt+S、全屏 Ctrl+Alt+Shift+S，可修改；被其他程序占用时可能无法注册。
+- 托盘菜单跟随亮/暗主题；开机自启为可选项，默认关闭。
+- 支持简中、繁中、英语、德语、日语、韩语、俄语，自动模式跟随 Windows。
+- 确定保存并收起设置，应用保存但不收起，取消/Esc/关闭窗口丢弃未应用的修改；程序仍在托盘运行，从托盘“退出”才能结束。
+- 自动复制到剪贴板、全屏截图后打开编辑器默认开启，均可在设置中关闭。没有截图历史浏览器或“编辑上次截图”。
+
+多显示器限制：更改主显示器后，请退出并重新启动本应用；正在运行的截图辅助进程不会动态切换到新设定的主显示器。
+
+### 色彩与隐私边界
+
+导出的是色调映射后的 SDR PNG，不是完整 HDR 存档；不会调节显示器或 Windows SDR 亮度，不能替代 Windows HDR Calibration，也不承诺任意 HDR 内容或字体色值完全保真。原内容已有的文字彩边可能保留。
+
+不使用账号、遥测、云端图片存储或网络上传。设置保存在当前用户注册表，当前截图编辑流程使用本地临时 BMP；临时文件不是加密相册。自动复制开启时，图片会进入系统剪贴板；Windows 剪贴板历史/同步及其他应用的访问由系统控制。详见[隐私说明](https://yinjunonly.github.io/hdr-screenshot-assistant/privacy.html)。
+
+### 构建与许可
+
+构建/验证命令见上方英文部分。源码采用 MIT，保留原项目贡献者版权和 Fluent 图标第三方声明。Store 为一次性付费、无试用；公开源码不代表提供免费预编译版本，目前不提供 GitHub 二进制发布下载。

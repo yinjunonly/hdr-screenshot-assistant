@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Capture HDR screens as shareable tone-mapped SDR PNGs.">
+  <link rel="icon" href="favicon.svg">
+  <link rel="canonical" href="https://yinjunonly.github.io/hdr-screenshot-assistant/">
+  <title>HDR Screenshot Assistant</title>
+  <style>
+    :root { color-scheme: dark; --ink: #f5f7fb; --muted: #b7c1d9; --line: #33415f; --panel: #151b2b; --accent: #8fc5ff; --page: #090d17; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(circle at top, #172a4f, var(--page) 42rem); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main, header, footer { width: min(100% - 2rem, 70rem); margin: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem 0; }
+    a { color: var(--accent); }
+    .brand { color: var(--ink); font-weight: 750; text-decoration: none; }
+    .hero { padding: 4rem 0 3rem; max-width: 48rem; }
+    h1 { font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1.03; margin: 0 0 1rem; letter-spacing: -0.045em; }
+    h2 { line-height: 1.15; margin-top: 0; }
+    .lede, .muted { color: var(--muted); }
+    .lede { font-size: 1.25rem; max-width: 42rem; }
+    .prestore { display: inline-block; text-decoration: none; border: 1px solid var(--line); border-radius: .7rem; background: #202a40; color: #c8d0df; padding: .8rem 1rem; font: inherit; }
+    .prestore:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .note { font-size: .9rem; color: var(--muted); margin-top: .7rem; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding: 1rem 0 4rem; }
+    .card { background: color-mix(in srgb, var(--panel), transparent 8%); border: 1px solid var(--line); border-radius: .9rem; padding: 1.25rem; }
+    .card p { color: var(--muted); margin-bottom: 0; }
+    .boundary { border-left: .3rem solid var(--accent); padding: 1rem 1.25rem; margin: 0 0 4rem; background: #10192a; }
+    footer { border-top: 1px solid var(--line); padding: 1.5rem 0 2rem; color: var(--muted); font-size: .9rem; }
+    @media (max-width: 44rem) { .grid { grid-template-columns: 1fr; } header { align-items: flex-start; flex-direction: column; } .hero { padding-top: 2.75rem; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./">HDR Screenshot Assistant</a>
+    <nav aria-label="Site"><a href="privacy.html">Privacy</a> · <a href="support.html">Support</a></nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <p class="muted">A focused HDR screenshot workflow for Windows 10 2004+ and Windows 11 · x64</p>
+      <h1 id="headline">Help avoid HDR screenshots that turn pale or blown out.</h1>
+      <p class="lede">Use a visible screenshot page or configurable global shortcuts to capture a region or full screen, create a tone-mapped SDR PNG, then annotate, mosaic, copy, or save the captured image.</p>
+      <a class="prestore" data-cid="hsa-page-en" href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=hsa-page-en">Microsoft Store — awaiting availability</a>
+      <p class="note">The product is reserved; certification and public availability are still being prepared. Paid one-time purchase, no trial.</p>
+    </section>
+
+    <section class="grid" aria-label="Capture workflow">
+      <article class="card"><h2>1. Capture</h2><p>Select the important area or capture the primary screen while working in HDR.</p></article>
+      <article class="card"><h2>2. Tone-map</h2><p>Create an SDR PNG designed for sharing in typical apps and messages.</p></article>
+      <article class="card"><h2>3. Finish</h2><p>Preview, annotate, mosaic sensitive details, then copy or save your image.</p></article>
+    </section>
+
+    <section class="boundary" aria-labelledby="boundary-heading">
+      <h2 id="boundary-heading">A screenshot helper, not a display-control tool</h2>
+      <p>The Image tone controls adjust pixels in the captured image only. They do not change monitor brightness, Windows HDR settings, or SDR brightness. HDR results can still depend on Windows HDR Calibration and your monitor HDR mode. The app creates an SDR PNG; it does not preserve a full HDR image or replace calibration.</p>
+      <p>Multi-monitor limitation: restart the app after changing the primary display. The running capture helper does not dynamically switch its capture target to a newly selected primary display.</p>
+    </section>
+  </main>
+  <footer>HDR Screenshot Assistant · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a> · <a href="THIRD_PARTY_NOTICES.md">Icon notices</a></footer>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
+  <title>HDR Screenshot Assistant — conventional scissors icon preview</title>
+  <defs>
+    <linearGradient id="panel" x1="48" y1="49" x2="220" y2="200" gradientUnits="userSpaceOnUse"><stop stop-color="#193E69"/><stop offset="1" stop-color="#102847"/></linearGradient>
+    <linearGradient id="edge" x1="39" y1="43" x2="225" y2="196" gradientUnits="userSpaceOnUse"><stop stop-color="#58B8F5"/><stop offset="1" stop-color="#2872CB"/></linearGradient>
+    <linearGradient id="scissors" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#F0F9FF"/><stop offset=".48" stop-color="#D8EDFA"/><stop offset=".49" stop-color="#51B7F0"/><stop offset="1" stop-color="#2796DC"/></linearGradient>
+  </defs>
+  <rect x="30" y="39" width="204" height="164" rx="22" fill="url(#edge)"/>
+  <rect x="37" y="46" width="190" height="150" rx="15" fill="url(#panel)"/>
+  <path d="M58 86H67V105H87V86H96V134H87V114H67V134H58Z" fill="#F4FAFF"/>
+  <path d="M108 86H124C141 86 149 94 149 110C149 126 141 134 124 134H108V86ZM117 94V126H124C135 126 140 121 140 110C140 99 135 94 124 94H117Z" fill="#F4FAFF" fill-rule="evenodd"/>
+  <path d="M160 86H178C194 86 202 92 202 103C202 111 198 116 191 118L206 134H194L181 119H169V134H160V86ZM169 94V111H178C188 111 193 109 193 103C193 97 188 94 178 94H169Z" fill="#F4FAFF" fill-rule="evenodd"/>
+  <!-- Adapted Microsoft Fluent UI System Icons Cut24 filled base; original path
+       plus a continuous right-blade connection and a visible hinge pin.
+       MIT, Copyright (c) 2020 Microsoft Corporation. See THIRD_PARTY_NOTICES.md. -->
+  <g transform="translate(0 136) scale(4.7)">
+    <path d="M12.18 10.7L17 3" stroke="#DCEEF9" stroke-width="2" stroke-linecap="round"/>
+    <path d="M7.8294 2.43943C7.52083 1.98139 6.89937 1.86022 6.44132 2.16879C5.98328 2.47736 5.86211 3.09882 6.17068 3.55686L10.9634 10.6711L8.63676 14.3487C8.13715 14.1244 7.58315 13.9996 7 13.9996C4.79086 13.9996 3 15.7905 3 17.9996C3 20.2087 4.79086 21.9996 7 21.9996C9.20914 21.9996 11 20.2087 11 17.9996C11 17.1029 10.705 16.2752 10.2067 15.6081L12.1839 12.4828L14.0676 15.2791C13.4051 15.9929 13 16.9489 13 17.9996C13 20.2087 14.7909 21.9996 17 21.9996C19.2091 21.9996 21 20.2087 21 17.9996C21 15.7905 19.2091 13.9996 17 13.9996C16.5639 13.9996 16.1441 14.0694 15.7511 14.1984L12.1319 8.82411L12.1313 8.8251L7.8294 2.43943ZM5 17.9996C5 16.895 5.89543 15.9996 7 15.9996C8.10457 15.9996 9 16.895 9 17.9996C9 19.1042 8.10457 19.9996 7 19.9996C5.89543 19.9996 5 19.1042 5 17.9996ZM15 17.9996C15 16.895 15.8954 15.9996 17 15.9996C18.1046 15.9996 19 16.895 19 17.9996C19 19.1042 18.1046 19.9996 17 19.9996C15.8954 19.9996 15 19.1042 15 17.9996ZM14.5202 8.78988L17.8452 3.53421C18.1404 3.06749 18.0014 2.44977 17.5347 2.1545C17.068 1.85922 16.4503 1.99821 16.155 2.46494L13.2998 6.97801L14.5202 8.78988Z" fill="url(#scissors)"/>
+    <circle cx="12.1" cy="10.8" r=".85" fill="#237CB8" stroke="#F0F9FF" stroke-width=".35"/>
+  </g>
+</svg>
