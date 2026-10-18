@@ -18,7 +18,7 @@ A lightweight Windows x64 tray app for capturing HDR screens as shareable, tone-
 
 ### Everyday use
 
-Open settings from the tray, choose region or fullscreen capture, or configure shortcuts. Defaults are Ctrl+Alt+S (region) and Ctrl+Alt+Shift+S (fullscreen); shortcut conflicts may prevent registration. OK saves and hides settings, Apply saves without hiding, and Cancel/Escape/close discards unapplied edits. Closing settings keeps tray capture available; choose Exit in the tray to quit.
+Open settings from the tray, choose region or fullscreen capture, or configure shortcuts. Defaults are Ctrl+Alt+S (region) and Ctrl+Alt+Shift+S (fullscreen); shortcut conflicts may prevent registration. OK saves and hides settings, Apply saves without hiding, and Cancel/Escape/close discards unapplied edits. The native minimize button puts settings on the taskbar while the tray remains available; choose Exit in the tray to quit.
 
 Automatic clipboard copy and fullscreen editor are enabled by default and configurable. There is no capture-history browser or reopen-last action. Temporary BMPs support the current capture/editor workflow; they are not a private encrypted photo library.
 
@@ -58,7 +58,7 @@ Source is [MIT](LICENSE), retaining upstream contributors' copyright. Adapted Fl
 - 默认区域快捷键 Ctrl+Alt+S、全屏 Ctrl+Alt+Shift+S，可修改；被其他程序占用时可能无法注册。
 - 托盘菜单跟随亮/暗主题；开机自启为可选项，默认关闭。
 - 支持简中、繁中、英语、德语、日语、韩语、俄语，自动模式跟随 Windows。
-- 确定保存并收起设置，应用保存但不收起，取消/Esc/关闭窗口丢弃未应用的修改；程序仍在托盘运行，从托盘“退出”才能结束。
+- 确定保存并收起设置，应用保存但不收起，取消/Esc/关闭窗口丢弃未应用的修改；原生最小化按钮会将设置放到任务栏，同时保留托盘入口；从托盘“退出”才能结束。
 - 自动复制到剪贴板、全屏截图后打开编辑器默认开启，均可在设置中关闭。没有截图历史浏览器或“编辑上次截图”。
 
 多显示器限制：更改主显示器后，请退出并重新启动本应用；正在运行的截图辅助进程不会动态切换到新设定的主显示器。

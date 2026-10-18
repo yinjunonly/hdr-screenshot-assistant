@@ -636,7 +636,7 @@ void ShowSettingsWindow(HWND owner,const ScreenshotSettings& settings,const Wind
             left=monitor.rcWork.left+(monitor.rcWork.right-monitor.rcWork.left-width)/2;
             top=monitor.rcWork.top+(monitor.rcWork.bottom-monitor.rcWork.top-height)/2;
         }
-        CreateWindowExW(WS_EX_CONTROLPARENT,cls.lpszClassName,L"HDR Screenshot Assistant",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
+        CreateWindowExW(WS_EX_CONTROLPARENT|WS_EX_APPWINDOW,cls.lpszClassName,L"HDR Screenshot Assistant",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
             left,top,width,height,owner,nullptr,cls.hInstance,nullptr);
     }
     if(!window) return;

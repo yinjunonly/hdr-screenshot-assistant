@@ -8,7 +8,7 @@ Prepared copy is not evidence of submission or public availability.
 - Publisher: CN=81C6B903-8D8C-435A-B42E-3678C731A484
 - Publisher display name: InjunaId
 - Product ID: 9N9ZRJ2FKKS9
-- Version: 1.0.0.0; architecture x64
+- Version: 1.0.1.0; architecture x64
 - System requirement: Windows 10 version 2004 (build19041) or later, including Windows11, x64; no older portable compatibility claim.
 - Canonical Store: https://apps.microsoft.com/detail/9N9ZRJ2FKKS9
 - Privacy: https://yinjunonly.github.io/hdr-screenshot-assistant/privacy.html
@@ -88,4 +88,4 @@ Mehrschirm-Einschränkung: Starten Sie die App nach dem Wechsel des Hauptbildsch
 - Include LICENSE and Fluent notices in payload; derive logos from res/app.ico, not obsolete green-frame art.
 - Root must supply truthful age ratings, legal declarations, market availability and test credentials; never invent answers.
 - Verify package identity and contents before signing/upload; retain hashes/staging.
-- Release notes 1.0.0: initial standalone HDR-to-SDR capture, local editing, shortcuts, opt-in startup and seven UI languages.
+- Release notes 1.0.1: fixed settings-window minimization so the native minimize button places settings on the taskbar while retaining the tray entry; no capture or rendering behavior changed.
