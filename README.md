@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/favicon.svg" alt="HDR Screenshot Assistant icon" width="96" height="96"></p>
+
 # HDR Screenshot Assistant
 
 [English](#english) | [中文](#中文)
@@ -6,7 +8,14 @@
 
 Keep HDR on and reduce washed-out or blown-out screenshots. HDR Screenshot Assistant captures a region or your whole primary screen, then lets you copy or save a PNG that is easier to share. Add annotations or mosaic sensitive details when needed—all locally.
 
+<a href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-en"><img src="docs/assets/store-badge-en.svg" alt="Get it from Microsoft" width="200"></a>
+
 [Available on Microsoft Store](https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-en) · [Website](https://yinjunonly.github.io/hdr-screenshot-assistant/) · [Support / issues](https://github.com/yinjunonly/hdr-screenshot-assistant/issues)
+
+<p>
+  <img src="docs/assets/product/settings-dark-en.png" alt="HDR Screenshot Assistant settings in English, dark theme" width="360">
+  <img src="docs/assets/product/settings-light-en.png" alt="HDR Screenshot Assistant settings in English, light theme" width="360">
+</p>
 
 ### Features
 
@@ -51,7 +60,14 @@ Source is [MIT](LICENSE), retaining upstream contributors' copyright. Adapted Fl
 
 开着 HDR 截图，也不容易发白过曝。HDR Screenshot Assistant 不用先关 HDR，就能截取区域或整个主屏幕，减少截图发白和过曝，直接复制或保存便于分享的 PNG。需要时还能加标注、用马赛克遮住敏感信息，处理均在本机完成。
 
+<a href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-zh"><img src="docs/assets/store-badge-zh.svg" alt="从 Microsoft 获取" width="200"></a>
+
 [Microsoft Store（已上架）](https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-zh) · [产品网站](https://yinjunonly.github.io/hdr-screenshot-assistant/) · [问题反馈](https://github.com/yinjunonly/hdr-screenshot-assistant/issues)
+
+<p>
+  <img src="docs/assets/product/settings-dark-zh.png" alt="HDR Screenshot Assistant 简体中文设置，深色主题" width="360">
+  <img src="docs/assets/product/settings-light-zh.png" alt="HDR Screenshot Assistant 简体中文设置，浅色主题" width="360">
+</p>
 
 ### 功能与使用
 

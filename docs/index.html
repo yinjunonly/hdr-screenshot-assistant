@@ -3,60 +3,109 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Keep HDR on and reduce washed-out or blown-out screenshots. Capture a region or your primary screen, then copy or save a shareable PNG.">
-  <link rel="icon" href="favicon.svg">
+  <meta name="theme-color" content="#101417">
+  <meta name="description" content="Keep HDR on. HDR Screenshot Assistant helps reduce washed-out or blown-out screenshots, with local annotation, clipboard copy and PNG save.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://yinjunonly.github.io/hdr-screenshot-assistant/">
+  <link rel="stylesheet" href="styles.css">
   <title>HDR Screenshot Assistant</title>
-  <style>
-    :root { color-scheme: dark; --ink: #f5f7fb; --muted: #b7c1d9; --line: #33415f; --panel: #151b2b; --accent: #8fc5ff; --page: #090d17; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: radial-gradient(circle at top, #172a4f, var(--page) 42rem); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
-    main, header, footer { width: min(100% - 2rem, 70rem); margin: auto; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem 0; }
-    a { color: var(--accent); }
-    .brand { color: var(--ink); font-weight: 750; text-decoration: none; }
-    .hero { padding: 4rem 0 3rem; max-width: 48rem; }
-    h1 { font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1.03; margin: 0 0 1rem; letter-spacing: -0.045em; }
-    h2 { line-height: 1.15; margin-top: 0; }
-    .lede, .muted { color: var(--muted); }
-    .lede { font-size: 1.25rem; max-width: 42rem; }
-    .prestore { display: inline-block; text-decoration: none; border: 1px solid var(--line); border-radius: .7rem; background: #202a40; color: #c8d0df; padding: .8rem 1rem; font: inherit; }
-    .prestore:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-    .note { font-size: .9rem; color: var(--muted); margin-top: .7rem; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding: 1rem 0 4rem; }
-    .card { background: color-mix(in srgb, var(--panel), transparent 8%); border: 1px solid var(--line); border-radius: .9rem; padding: 1.25rem; }
-    .card p { color: var(--muted); margin-bottom: 0; }
-    .boundary { border-left: .3rem solid var(--accent); padding: 1rem 1.25rem; margin: 0 0 4rem; background: #10192a; }
-    footer { border-top: 1px solid var(--line); padding: 1.5rem 0 2rem; color: var(--muted); font-size: .9rem; }
-    @media (max-width: 44rem) { .grid { grid-template-columns: 1fr; } header { align-items: flex-start; flex-direction: column; } .hero { padding-top: 2.75rem; } }
-  </style>
 </head>
 <body>
-  <header>
-    <a class="brand" href="./">HDR Screenshot Assistant</a>
-    <nav aria-label="Site"><a href="privacy.html">Privacy</a> · <a href="support.html">Support</a></nav>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="nav">
+    <a class="brand" href="#" aria-label="HDR Screenshot Assistant home">
+      <img src="favicon.svg" width="36" height="36" alt="">
+      <span>HDR Screenshot Assistant</span>
+    </a>
+    <nav class="links" aria-label="Primary">
+      <a href="#screenshots">Screenshots</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a href="support.html">Support</a>
+    </nav>
   </header>
-  <main>
+
+  <main id="main">
     <section class="hero" aria-labelledby="headline">
-      <p class="muted">HDR screenshots made easier to share · Windows 10 2004+ and Windows 11 · x64</p>
-      <h1 id="headline">Keep HDR on. Reduce washed-out or blown-out screenshots.</h1>
-      <p class="lede">Capture a region or your whole primary screen without turning HDR off. Copy or save a PNG ready to share, or add annotations and mosaic sensitive details first.</p>
-      <a class="prestore" data-cid="hsa-page-en" href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=hsa-page-en">Available on Microsoft Store</a>
-      <p class="note">Available now. Paid one-time purchase, no trial.</p>
+      <div class="hero-inner wrap">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Native Windows screenshot utility</p>
+          <h1 id="headline">Keep HDR on.<br>Get clearer screenshots.</h1>
+          <p class="lead">Helps reduce washed-out or blown-out screenshots while Windows HDR stays on. Capture a region or your whole primary screen, then copy or save a PNG that’s easier to share.</p>
+          <div class="actions">
+            <a class="store-badge" data-cid="hsa-page-en" href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=hsa-page-en" aria-label="Get HDR Screenshot Assistant from Microsoft Store">
+              <img src="assets/store-badge-en.svg" width="212" height="64" alt="Get it from Microsoft">
+            </a>
+            <a class="ghost" href="#screenshots">View screenshots <span aria-hidden="true">↓</span></a>
+          </div>
+          <p class="purchase-note">Available now · One-time purchase · No trial</p>
+          <p class="compatibility">Windows 10 version 2004+ or Windows 11 · x64</p>
+        </div>
+        <figure class="hero-visual">
+          <div class="visual-label"><span class="eyebrow">The actual app</span><span>Dark settings</span></div>
+          <img class="app-window" src="assets/product/settings-dark-en.png" width="564" height="724" alt="HDR Screenshot Assistant settings in dark mode, with capture actions, shortcuts and preferences">
+          <figcaption>Set your shortcuts. Keep the app in your tray.</figcaption>
+        </figure>
+      </div>
+      <div class="hero-foot wrap" aria-label="At a glance">
+        <span><span class="check" aria-hidden="true">✓</span> Region &amp; primary-screen capture</span>
+        <span><span class="check" aria-hidden="true">✓</span> Annotations &amp; pixel mosaic</span>
+        <span><span class="check" aria-hidden="true">✓</span> Local processing · No account</span>
+      </div>
     </section>
 
-    <section class="grid" aria-label="Capture workflow">
-      <article class="card"><h2>1. Capture</h2><p>Keep HDR on. Select a region or capture the whole primary screen with configurable global shortcuts or the app's capture controls.</p></article>
-      <article class="card"><h2>2. Refine if needed</h2><p>Add annotations, mosaic sensitive details, or adjust the captured image's tone before sharing.</p></article>
-      <article class="card"><h2>3. Copy or save</h2><p>Copy your screenshot or save a PNG for chats, guides, and other everyday sharing.</p></article>
+    <section id="screenshots" class="screenshots" aria-labelledby="screenshots-heading">
+      <div class="wrap">
+        <div class="section-heading split-heading">
+          <div><p class="eyebrow">A familiar Windows home</p><h2 id="screenshots-heading">Your capture setup.<br>Light or dark.</h2></div>
+          <p>Choose capture actions, global shortcuts and preferences in one native settings window. Open it from the tray whenever you need it.</p>
+        </div>
+        <div class="screenshot-grid">
+          <figure class="screenshot-figure dark-figure">
+            <figcaption><span>Dark settings</span><span class="caption-detail">HDR Screenshot Assistant</span></figcaption>
+            <div class="screenshot-stage"><img src="assets/product/settings-dark-en.png" width="564" height="724" loading="lazy" alt="The standalone app’s full settings window in dark mode"></div>
+          </figure>
+          <figure class="screenshot-figure light-figure">
+            <figcaption><span>Light settings</span><span class="caption-detail">HDR Screenshot Assistant</span></figcaption>
+            <div class="screenshot-stage"><img src="assets/product/settings-light-en.png" width="564" height="724" loading="lazy" alt="The standalone app’s full settings window in light mode"></div>
+          </figure>
+        </div>
+        <p class="image-note">Real settings windows, not the capture editor. Image tone adjusts the captured image only—not your monitor or Windows brightness.</p>
+      </div>
     </section>
 
-    <section class="boundary" aria-labelledby="boundary-heading">
-      <h2 id="boundary-heading">A screenshot helper, not a display-control tool</h2>
-      <p>The Image tone controls adjust pixels in the captured image only. They do not change monitor brightness, Windows HDR settings, or SDR brightness. Results depend on device settings and calibration; exact HDR reproduction is not guaranteed. The app creates a tone-mapped SDR PNG; it does not preserve a full HDR image or replace Windows HDR Calibration.</p>
-      <p>Multi-monitor limitation: restart the app after changing the primary display. The running capture helper does not dynamically switch its capture target to a newly selected primary display.</p>
+    <section id="how-it-works" class="workflow" aria-labelledby="workflow-heading">
+      <div class="wrap">
+        <div class="section-heading"><p class="eyebrow">From capture to conversation</p><h2 id="workflow-heading">Capture. Add a little context.<br>Share the PNG.</h2></div>
+        <ol class="steps">
+          <li><span class="step-number" aria-hidden="true">01</span><h3>Capture what matters</h3><p>Select a region or capture the whole primary screen. Use the app’s controls or your own global shortcuts, without switching HDR off.</p><p class="shortcut"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd><span>Default region shortcut</span></p></li>
+          <li><span class="step-number" aria-hidden="true">02</span><h3>Refine when you need to</h3><p>In the capture editor, add annotations, use pixel mosaic on sensitive details, or adjust the image’s tone. Undo and redo as you go.</p><p class="step-note">Region capture opens the editor.<br>Fullscreen editing is optional.</p></li>
+          <li><span class="step-number" aria-hidden="true">03</span><h3>Copy or save</h3><p>Copy to the clipboard or save an SDR PNG for a chat, a guide or a support request. Capture and editing stay on your device.</p><p class="step-note">Automatic clipboard copy is on by default.<br>You can turn it off in settings.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="faq" class="faq-section" aria-labelledby="faq-heading">
+      <div class="wrap faq-layout">
+        <div class="section-heading"><p class="eyebrow">A few useful details</p><h2 id="faq-heading">Know what<br>you’re capturing.</h2><p>A focused screenshot helper—not a display-control tool or a full-HDR archive.</p><a class="text-link" href="support.html">Visit support <span aria-hidden="true">↗</span></a></div>
+        <div class="faq-list">
+          <details open><summary>Does it preserve the full HDR image?</summary><p>No. It creates a tone-mapped SDR PNG for everyday sharing. Results depend on your device’s HDR settings and calibration; exact HDR reproduction is not guaranteed. It does not replace Windows HDR Calibration.</p></details>
+          <details><summary>Does it change my display brightness?</summary><p>No. Image tone controls change pixels in the captured image only. The app does not change monitor brightness, Windows HDR settings or Windows SDR brightness.</p></details>
+          <details><summary>What should I know about multiple monitors?</summary><p>Fullscreen capture targets the primary display. Restart the app after changing your primary display: the running capture helper does not dynamically switch to the new primary display.</p></details>
+          <details><summary>Do my screenshots leave my device?</summary><p>The app uses no account, telemetry, cloud image storage or network image upload. Capture/edit temporary BMPs stay local. Copied images enter the Windows clipboard; clipboard history, sync and other apps are outside this app’s control. <a href="privacy.html">Read the privacy policy.</a></p></details>
+          <details><summary>Which Windows versions and languages are supported?</summary><p>Windows 10 version 2004 (build 19041) or later, including Windows 11, x64. The app supports English, Simplified Chinese, Traditional Chinese, German, Japanese, Korean and Russian. Auto follows Windows.</p></details>
+          <details><summary>Is it a subscription or a trial?</summary><p>The Microsoft Store app is a paid, one-time purchase with no trial. It is available now on Microsoft Store.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-heading">
+      <div class="wrap closing-inner">
+        <div><p class="eyebrow">Made for everyday sharing</p><h2 id="closing-heading">Keep HDR on.<br>Take the screenshot.</h2><p>Available now for Windows 10 2004+ and Windows 11, x64.</p></div>
+        <div class="closing-action"><a class="store-badge" data-cid="hsa-page-en" href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=hsa-page-en" aria-label="Get HDR Screenshot Assistant from Microsoft Store"><img src="assets/store-badge-en.svg" width="212" height="64" loading="lazy" alt="Get it from Microsoft"></a><p>One-time purchase · No trial</p></div>
+      </div>
     </section>
   </main>
-  <footer>HDR Screenshot Assistant · <a href="privacy.html">Privacy</a> · <a href="support.html">Support</a> · <a href="THIRD_PARTY_NOTICES.md">Icon notices</a></footer>
+  <footer class="footer"><div class="wrap footer-inner"><span>© 2026 HDR Screenshot Assistant</span><nav aria-label="Footer"><a href="privacy.html">Privacy</a><a href="support.html">Support</a><a href="https://github.com/yinjunonly/hdr-screenshot-assistant">GitHub</a><a href="THIRD_PARTY_NOTICES.md">Icon notices</a></nav></div></footer>
 </body>
 </html>

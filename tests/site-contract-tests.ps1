@@ -13,8 +13,9 @@ $supportPath = Join-Path $docsPath 'support.html'
 $sitemapPath = Join-Path $docsPath 'sitemap.xml'
 $faviconPath = Join-Path $docsPath 'favicon.svg'
 $staticPagesMarker=Join-Path $docsPath '.nojekyll'
+$readmePath = Join-Path $repositoryRoot 'README.md'
 
-foreach ($requiredPath in @($homePath, $listingPath, $privacyPath, $supportPath, $sitemapPath, $faviconPath, $staticPagesMarker)) {
+foreach ($requiredPath in @($homePath, $listingPath, $privacyPath, $supportPath, $sitemapPath, $faviconPath, $staticPagesMarker, $readmePath)) {
     if (-not (Test-Path -LiteralPath $requiredPath)) {
         throw "Required Task 5 material is absent: $requiredPath"
     }
@@ -36,11 +37,20 @@ $privacy = $htmlByName['privacy.html']
 $support = $htmlByName['support.html']
 $sitemap = Get-Content -Raw -LiteralPath $sitemapPath
 
+# The approved design is self-contained: its stylesheet must ship beside the page.
+if ($homepageContent -notmatch '(?is)<link\b[^>]*rel="stylesheet"[^>]*href="styles\.css"[^>]*>') {
+    throw 'Homepage must load the shipped local styles.css dependency.'
+}
+if (-not (Test-Path -LiteralPath (Join-Path $docsPath 'styles.css') -PathType Leaf)) {
+    throw 'Required local dependency is absent: styles.css'
+}
+
 $forbiddenSitePatterns = @(
     @{ Name = 'full-product name'; Pattern = '(?i)HDR SDR Brightness Assistant' },
     @{ Name = 'full-product CID'; Pattern = '(?i)product-page-en-hdr-screenshot' },
     @{ Name = 'script element'; Pattern = '(?i)<script\b' },
     @{ Name = 'inline event handler'; Pattern = '(?i)\son[a-z][a-z0-9-]*\s*=' },
+    @{ Name = 'prototype or private path'; Pattern = '(?i)visual preview|preview-bar|readme-preview|noindex|(?:obj|output)[/\\]|file:|[a-z]:\\|\.playwright|AI_HANDOFF|handover\.md|assets-provenance' },
     @{ Name = 'third-party analytics or cookie service'; Pattern = '(?i)google-analytics|googletagmanager|\bgtag\b|hotjar|mixpanel|cookieconsent|onetrust|data-(?:analytics|tracking|cookie)' }
 )
 $remoteAttributeNames = @('href', 'src', 'poster', 'action', 'formaction', 'data', 'background', 'cite', 'manifest')
@@ -85,11 +95,67 @@ function Assert-NoRemoteCssValue {
         [string]$Scope
     )
 
-    $decodedValue = Normalize-UrlValue -Value $Value
+    $decodedValue = (Normalize-UrlValue -Value $Value) -replace '(?s)/\*.*?\*/', ''
     foreach ($forbidden in $remoteCssPatterns) {
         if ($decodedValue -match $forbidden.Pattern) {
             throw "Forbidden $($forbidden.Name) in $Scope"
         }
+    }
+    if ($decodedValue -match '(?i)(?:javascript|vbscript|data)\s*:|expression\s*\(|\\[0-9a-f]{1,6}\s?') {
+        throw "Unsafe CSS content in $Scope"
+    }
+}
+
+# Resolve browser-relative dependencies inside an exact, case-sensitive public root.
+# Checking every segment catches paths that work on Windows but fail on Pages.
+function Resolve-PublicDependency {
+    param([string]$Value, [string]$BaseDirectory, [string]$PublicRoot)
+
+    $value = Normalize-UrlValue -Value $Value
+    if ($value -match '^#') { return }
+    if ($value -match '^(?:[a-z][a-z0-9+.-]*:|//|/)' -or $value -match '\\') {
+        throw "Unsafe local dependency URL: $value"
+    }
+    $pathPart = [uri]::UnescapeDataString(($value -split '[?#]', 2)[0])
+    $target = [IO.Path]::GetFullPath((Join-Path $BaseDirectory $pathPart))
+    $root = [IO.Path]::GetFullPath($PublicRoot).TrimEnd('\')
+    if (-not $target.StartsWith($root + '\', [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Local dependency escapes public root: $value"
+    }
+    $current = $root
+    foreach ($segment in $target.Substring($root.Length + 1).Split('\')) {
+        $entry = @(Get-ChildItem -LiteralPath $current -Force | Where-Object { $_.Name -ceq $segment })
+        if ($entry.Count -ne 1) { throw "Required local dependency is absent or case-mismatched: $value" }
+        $current = $entry[0].FullName
+    }
+    if (-not (Test-Path -LiteralPath $current -PathType Leaf)) { throw "Local dependency is not a file: $value" }
+    return $current
+}
+
+$checkedDependencies = @{}
+function Assert-LocalDependency {
+    param([string]$Value, [string]$BaseDirectory, [string]$PublicRoot)
+
+    $dependency = Resolve-PublicDependency -Value $Value -BaseDirectory $BaseDirectory -PublicRoot $PublicRoot
+    if (-not $dependency -or $checkedDependencies.ContainsKey($dependency)) { return }
+    $checkedDependencies[$dependency] = $true
+    $extension = [IO.Path]::GetExtension($dependency)
+    if ($extension -notin @('.css', '.svg')) { return }
+    $content = Get-Content -Raw -Encoding UTF8 -LiteralPath $dependency
+    foreach ($forbidden in $forbiddenSitePatterns) {
+        if ($content -match $forbidden.Pattern) { throw "Forbidden $($forbidden.Name) in local dependency: $Value" }
+    }
+    Assert-NoRemoteCssValue -Value $content -Scope "local dependency: $Value"
+    if ($extension -eq '.svg') {
+        if ($content -match '(?i)<!DOCTYPE|<!ENTITY|<foreignObject\b|<animate\b|<set\b') { throw "Unsafe SVG content in local dependency: $Value" }
+        foreach ($url in Get-AttributeValues -Content $content -AttributeNames @('href', 'xlink:href', 'src')) {
+            if ((Normalize-UrlValue $url) -notmatch '^#') { throw "Unsafe SVG resource in local dependency: $Value" }
+        }
+        [xml]$svg = $content
+        if ($svg.DocumentElement.LocalName -cne 'svg') { throw "Invalid SVG dependency: $Value" }
+    }
+    foreach ($match in [regex]::Matches($content, '(?is)url\(\s*["'']?(?<url>[^)"'']+)["'']?\s*\)|@import\s+["''](?<url>[^"'']+)["'']')) {
+        Assert-LocalDependency -Value $match.Groups['url'].Value.Trim() -BaseDirectory (Split-Path -Parent $dependency) -PublicRoot $PublicRoot
     }
 }
 
@@ -106,7 +172,7 @@ foreach ($page in $htmlFiles) {
 
     foreach ($attributeValue in Get-AttributeValues -Content $pageContent -AttributeNames $remoteAttributeNames) {
         $normalized=Normalize-UrlValue -Value $attributeValue
-        $approved=$normalized -cmatch '^https://yinjunonly\.github\.io/hdr-screenshot-assistant/(?:|privacy\.html|support\.html)$' -or $normalized -ceq 'https://github.com/yinjunonly/hdr-screenshot-assistant/issues' -or ($page.Name -eq 'index.html' -and $normalized -ceq 'https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=hsa-page-en')
+        $approved=$normalized -cmatch '^https://yinjunonly\.github\.io/hdr-screenshot-assistant/(?:|privacy\.html|support\.html)$' -or $normalized -ceq 'https://github.com/yinjunonly/hdr-screenshot-assistant/issues' -or ($page.Name -eq 'index.html' -and $normalized -in @('https://github.com/yinjunonly/hdr-screenshot-assistant', 'https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=hsa-page-en'))
         if ((Test-RemoteUrlValue -Value $attributeValue) -and -not $approved) {
             throw "Forbidden remote HTML URL in shipped HTML page: $($page.Name)"
         }
@@ -119,6 +185,9 @@ foreach ($page in $htmlFiles) {
     )
     foreach ($cssValue in $cssValues) {
         Assert-NoRemoteCssValue -Value $cssValue -Scope "shipped HTML page: $($page.Name)"
+        foreach ($match in [regex]::Matches($cssValue, '(?is)url\(\s*["'']?(?<url>[^)"'']+)["'']?\s*\)|@import\s+["''](?<url>[^"'']+)["'']')) {
+            Assert-LocalDependency -Value $match.Groups['url'].Value.Trim() -BaseDirectory $docsPath -PublicRoot $docsPath
+        }
     }
 
     $srcsetValues = @(Get-AttributeValues -Content $pageContent -AttributeNames @('srcset'))
@@ -132,6 +201,26 @@ foreach ($page in $htmlFiles) {
             if ($candidateParts[0] -match '^(?i:(?:https?:)?//)') {
                 throw "Forbidden remote srcset candidate in shipped HTML page: $($page.Name)"
             }
+        }
+    }
+
+    foreach ($tag in [regex]::Matches($pageContent, '(?is)<(?:img|link|source|video|audio|object|iframe|embed)\b[^>]*>')) {
+        $names = @('src', 'poster', 'data')
+        if ($tag.Value -match '(?is)^<link\b' -and $tag.Value -notmatch '(?i)rel="canonical"') { $names += 'href' }
+        foreach ($value in Get-AttributeValues -Content $tag.Value -AttributeNames $names) {
+            Assert-LocalDependency -Value $value -BaseDirectory $docsPath -PublicRoot $docsPath
+        }
+    }
+    foreach ($value in $srcsetValues) {
+        foreach ($candidate in ((Normalize-UrlValue $value) -split ',')) {
+            Assert-LocalDependency -Value (($candidate.Trim() -split '\s+')[0]) -BaseDirectory $docsPath -PublicRoot $docsPath
+        }
+    }
+    foreach ($tag in [regex]::Matches($pageContent, '(?is)<a\b[^>]*>')) {
+        foreach ($value in Get-AttributeValues $tag.Value @('href')) {
+            if (Test-RemoteUrlValue $value) { continue }
+            if ($value -eq './') { $value = 'index.html' }
+            Assert-LocalDependency -Value $value -BaseDirectory $docsPath -PublicRoot $docsPath
         }
     }
 
@@ -182,16 +271,46 @@ foreach ($location in $locations) {
 }
 
 if ($homepageContent -notmatch 'HDR Screenshot Assistant') { throw 'Homepage product name missing.' }
-if ($homepageContent -notmatch '(?is)<h1\b[^>]*>\s*Keep HDR on\. Reduce washed-out or blown-out screenshots\.\s*</h1>') { throw 'Homepage headline must lead with keeping HDR on and reducing washed-out or blown-out screenshots.' }
-if ($homepageContent -notmatch '(?is)<p class="lede">[^<]*primary screen[^<]*Copy or save a PNG[^<]*</p>') { throw 'Homepage introduction must describe primary-screen capture and copy/save sharing.' }
-if ($homepageContent -notmatch 'exact HDR reproduction is not guaranteed' -or $homepageContent -notmatch 'does not preserve a full HDR image or replace Windows HDR Calibration') { throw 'Homepage must retain the calibrated output and full-HDR limitations.' }
+if ($homepageContent -notmatch '(?is)<h1\b[^>]*>\s*Keep HDR on\.<br>Get clearer screenshots\.\s*</h1>') { throw 'Homepage headline must lead with keeping HDR on and clearer screenshots.' }
+if ($homepageContent -notmatch '(?is)<p class="lead">[^<]*primary screen[^<]*copy or save a PNG[^<]*</p>') { throw 'Homepage introduction must describe primary-screen capture and copy/save sharing.' }
+if ($homepageContent -notmatch 'exact HDR reproduction is not guaranteed' -or $homepageContent -notmatch 'Does it preserve the full HDR image\?</summary><p>No\.' -or $homepageContent -notmatch 'does not replace Windows HDR Calibration') { throw 'Homepage must retain the calibrated output and full-HDR limitations.' }
 if ($homepageContent -notmatch 'in-memory|captured image') { throw 'Homepage must distinguish image tone adjustment from display controls.' }
-if ($homepageContent -notmatch '<link rel="icon" href="favicon\.svg">') { throw 'Homepage must declare the local favicon to avoid a default favicon request.' }
+if ($homepageContent -notmatch '<link rel="icon" href="favicon\.svg"') { throw 'Homepage must declare the local favicon to avoid a default favicon request.' }
+if ($homepageContent -notmatch '<title>HDR Screenshot Assistant</title>' -or $homepageContent -notmatch '<link rel="canonical" href="https://yinjunonly\.github\.io/hdr-screenshot-assistant/">') { throw 'Homepage must retain its production title and canonical URL.' }
+if ($homepageContent -notmatch '(?is)<a\b[^>]*class="brand"[^>]*>\s*<img src="favicon\.svg"') { throw 'Homepage brand must use the approved local app icon.' }
+foreach ($path in @('assets/product/settings-dark-en.png', 'assets/product/settings-light-en.png')) {
+    if (@(Get-AttributeValues $homepageContent @('src')) -cnotcontains $path) { throw "Homepage approved screenshot dependency missing: $path" }
+}
 
-$storeLinks=[regex]::Matches($homepageContent,'(?is)<a\b[^>]*data-cid="hsa-page-en"[^>]*>')
-if($storeLinks.Count -ne 1 -or $storeLinks[0].Value -notmatch 'href="https://apps\.microsoft\.com/detail/9N9ZRJ2FKKS9\?cid=hsa-page-en"'){throw 'Store action must use exactly the confirmed separate product URL and campaign.'}
+$storeLinks=[regex]::Matches($homepageContent,'(?is)<a\b[^>]*data-cid="hsa-page-en"[^>]*>.*?</a>')
+$allStoreLinks = @([regex]::Matches($homepageContent, '(?is)<a\b[^>]*>') | Where-Object { $_.Value -match 'apps\.microsoft\.com' })
+if($storeLinks.Count -ne 2 -or $allStoreLinks.Count -ne 2 -or @(Get-AttributeValues $homepageContent @('data-cid')).Count -ne 2){throw 'Store actions must be exactly two confirmed product badge CTAs.'}
+foreach ($storeLink in $storeLinks) {
+    if ($storeLink.Value -notmatch 'href="https://apps\.microsoft\.com/detail/9N9ZRJ2FKKS9\?cid=hsa-page-en"' -or $storeLink.Value -notmatch '<img\b[^>]*src="assets/store-badge-en\.svg"' -or $storeLink.Value -notmatch 'aria-label="Get HDR Screenshot Assistant from Microsoft Store"') { throw 'Store actions must use the confirmed product URL, campaign, local badge and accessible name.' }
+}
 if($homepageContent -match '(?i)awaiting availability|waiting for (?:availability|release)|product is reserved|in certification|under review|certification and public availability are still being prepared'){throw 'Homepage must not describe the published app as awaiting release, reserved or in certification.'}
-if($homepageContent -notmatch '(?is)<a\b[^>]*data-cid="hsa-page-en"[^>]*>\s*Available on Microsoft Store\s*</a>'){throw 'Published Store action must state Available on Microsoft Store.'}
+if($homepageContent -notmatch 'Available now' -or $homepageContent -notmatch 'One-time purchase' -or $homepageContent -notmatch 'No trial'){throw 'Published Store actions must retain available, one-time purchase and no-trial facts.'}
+
+$readme = Get-Content -Raw -Encoding UTF8 -LiteralPath $readmePath
+if ($readme -match '(?i)awaiting availability|waiting for (?:availability|release)|product is reserved|in certification|under review') { throw 'README must not describe the published app as awaiting release, reserved or in certification.' }
+foreach ($forbidden in $forbiddenSitePatterns) {
+    if ($readme -match $forbidden.Pattern) { throw "Forbidden $($forbidden.Name) in README." }
+}
+$expectedReadmeImages = @('docs/favicon.svg', 'docs/assets/store-badge-en.svg', 'docs/assets/store-badge-zh.svg')
+foreach ($language in @('en', 'zh')) {
+    foreach ($theme in @('dark', 'light')) { $expectedReadmeImages += "docs/assets/product/settings-$theme-$language.png" }
+    $badgeLink = '<a href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-' + $language + '"><img src="docs/assets/store-badge-' + $language + '.svg"'
+    if (-not $readme.Contains($badgeLink)) { throw "README must retain the confirmed $language product badge and campaign." }
+}
+$actualReadmeImages = @(Get-AttributeValues $readme @('src'))
+if (@(Compare-Object ($expectedReadmeImages | Sort-Object) ($actualReadmeImages | Sort-Object) -CaseSensitive).Count -ne 0) { throw 'README must use exactly the seven approved repository-relative image paths.' }
+foreach ($image in $actualReadmeImages) { Assert-LocalDependency -Value $image -BaseDirectory $repositoryRoot -PublicRoot $repositoryRoot }
+foreach ($image in [regex]::Matches($readme, '!\[[^\]]*\]\((?<url>[^)\s]+)')) {
+    Assert-LocalDependency -Value $image.Groups['url'].Value -BaseDirectory $repositoryRoot -PublicRoot $repositoryRoot
+}
+foreach ($url in [regex]::Matches($readme, 'https://apps\.microsoft\.com/[^\s"<>\)]+')) {
+    if ($url.Value -cnotin @('https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-en', 'https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-zh')) { throw 'README Store links must retain the confirmed standalone product and bilingual campaigns.' }
+}
 
 if($listing -notmatch 'minimum nonzero regular paid price in each eligible market'){throw 'Approved minimum paid market policy missing.'}
 if($listing -match 'US\$0.99-equivalent|CNY ¥7|30-day China-only 50%'){throw 'Obsolete price/promotion policy must not ship.'}

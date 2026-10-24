@@ -13,13 +13,24 @@ function New-MutationFixture {
     Copy-Item -LiteralPath (Join-Path $repositoryRoot 'docs') -Destination (Join-Path $fixtureRoot 'docs') -Recurse
     New-Item -ItemType Directory -Path (Join-Path $fixtureRoot 'store') | Out-Null
     Copy-Item -LiteralPath (Join-Path $repositoryRoot 'store\listing-draft.md') -Destination (Join-Path $fixtureRoot 'store\listing-draft.md')
+    Copy-Item -LiteralPath (Join-Path $repositoryRoot 'README.md') -Destination (Join-Path $fixtureRoot 'README.md')
     return $fixtureRoot
 }
 
 function Set-FixtureText {
     param([string]$Path, [string]$Text)
 
+    if ((Get-Content -Raw -LiteralPath $Path) -ceq $Text) { throw "Mutation made no change: $Path" }
     [System.IO.File]::WriteAllText($Path, $Text, $utf8NoBom)
+}
+
+function Remove-ValidatedFixture {
+    param([string]$Path)
+    $resolved = [IO.Path]::GetFullPath($Path)
+    $expected = [IO.Path]::GetFullPath($temporaryRoot)
+    $tempParent = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
+    if ((Split-Path -Parent $expected) -cne $tempParent -or (Split-Path -Leaf $expected) -notmatch '^hsa-site-contract-[a-f0-9]{32}$' -or ($resolved -cne $expected -and -not $resolved.StartsWith($expected + '\', [StringComparison]::Ordinal))) { throw "Unsafe fixture cleanup target: $Path" }
+    if (Test-Path -LiteralPath $resolved) { Remove-Item -LiteralPath $resolved -Recurse -Force }
 }
 
 function Assert-ContractRejects {
@@ -48,7 +59,7 @@ function Assert-ContractRejects {
         Write-Host "PASS: mutation rejected: $Name"
     } finally {
         if (Test-Path -LiteralPath $fixtureRoot) {
-            Remove-Item -LiteralPath $fixtureRoot -Recurse -Force
+            Remove-ValidatedFixture -Path $fixtureRoot
         }
     }
 }
@@ -192,38 +203,38 @@ try {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'docs\index.html'
         $content = Get-Content -Raw -LiteralPath $path
-        $content = $content.Replace('Available on Microsoft Store', 'Microsoft Store - awaiting availability')
+        $content = $content.Replace('Available now', 'Microsoft Store - awaiting availability')
         Set-FixtureText -Path $path -Text $content
     }
 
-    Assert-ContractRejects -Name 'store-action-missing-available-label' -ExpectedError 'Published Store action must state Available on Microsoft Store' -Mutate {
+    Assert-ContractRejects -Name 'store-action-missing-available-label' -ExpectedError 'Published Store actions must retain available' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'docs\index.html'
-        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Available on Microsoft Store', 'Open Microsoft Store'))
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path) -replace '(?i)Available now', 'Windows app')
     }
 
     Assert-ContractRejects -Name 'store-note-outdated-reserved-status' -ExpectedError 'must not describe the published app as awaiting release' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'docs\index.html'
-        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Available now.', 'The product is reserved.'))
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Available now', 'The product is reserved'))
     }
 
     Assert-ContractRejects -Name 'store-note-outdated-certification-status' -ExpectedError 'must not describe the published app as awaiting release' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'docs\index.html'
-        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Available now.', 'The product is in certification.'))
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Available now', 'The product is in certification'))
     }
 
     Assert-ContractRejects -Name 'homepage-outcome-missing-hdr-on' -ExpectedError 'Homepage headline must lead with keeping HDR on' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'docs\index.html'
-        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Keep HDR on. Reduce washed-out or blown-out screenshots.', 'Reduce washed-out or blown-out screenshots.'))
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Keep HDR on.<br>Get clearer screenshots.', 'Get clearer screenshots.'))
     }
 
     Assert-ContractRejects -Name 'homepage-introduction-all-monitor-claim' -ExpectedError 'Homepage introduction must describe primary-screen capture' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'docs\index.html'
-        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Capture a region or your whole primary screen without turning HDR off.', 'Capture all monitors without turning HDR off.'))
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Capture a region or your whole primary screen,', 'Capture all monitors,'))
     }
 
     Assert-ContractRejects -Name 'homepage-missing-calibrated-output-boundary' -ExpectedError 'Homepage must retain the calibrated output' -Mutate {
@@ -231,9 +242,78 @@ try {
         $path = Join-Path $fixtureRoot 'docs\index.html'
         Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('exact HDR reproduction is not guaranteed', 'exact HDR reproduction is guaranteed'))
     }
+
+    Assert-ContractRejects -Name 'missing-local-css' -ExpectedError 'Required local dependency is absent: styles.css' -Mutate {
+        param($fixtureRoot)
+        Remove-Item -LiteralPath (Join-Path $fixtureRoot 'docs/styles.css') -Force
+    }
+    Assert-ContractRejects -Name 'missing-local-screenshot' -ExpectedError 'Required local dependency is absent or case-mismatched' -Mutate {
+        param($fixtureRoot)
+        Remove-Item -LiteralPath (Join-Path $fixtureRoot 'docs/assets/product/settings-dark-en.png') -Force
+    }
+    Assert-ContractRejects -Name 'missing-local-readme-only-screenshot' -ExpectedError 'Required local dependency is absent or case-mismatched' -Mutate {
+        param($fixtureRoot)
+        Remove-Item -LiteralPath (Join-Path $fixtureRoot 'docs/assets/product/settings-light-zh.png') -Force
+    }
+
+    # Each fixture changes a real linked dependency, not an unconsumed decoy.
+    $dependencyMutations = @(
+        @{ Name='linked-css-remote-import'; File='docs/styles.css'; Addition='@import "https://tracker.invalid/font.css";'; Error='Forbidden remote CSS import.*local dependency' },
+        @{ Name='linked-css-protocol-relative-url'; File='docs/styles.css'; Addition='body { background: url(//tracker.invalid/pixel); }'; Error='Forbidden remote CSS URL.*local dependency' },
+        @{ Name='linked-css-missing-local-url'; File='docs/styles.css'; Addition='body { background: url(assets/missing.png); }'; Error='Required local dependency is absent or case-mismatched' },
+        @{ Name='linked-css-root-escape'; File='docs/styles.css'; Addition='body { background: url(../README.md); }'; Error='Local dependency escapes public root' },
+        @{ Name='badge-svg-script'; File='docs/assets/store-badge-en.svg'; Addition='<script>alert(1)</script>'; Error='Forbidden script element.*local dependency' },
+        @{ Name='badge-svg-inline-handler'; File='docs/assets/store-badge-en.svg'; Addition='<g onclick="void 0"/>'; Error='Forbidden inline event handler.*local dependency' },
+        @{ Name='badge-svg-remote-image'; File='docs/assets/store-badge-en.svg'; Addition='<image href="https://tracker.invalid/pixel.png"/>'; Error='Unsafe SVG resource' },
+        @{ Name='readme-badge-svg-remote-css'; File='docs/assets/store-badge-zh.svg'; Addition='<style>@import "//tracker.invalid/site.css";</style>'; Error='Forbidden remote CSS import.*local dependency' },
+        @{ Name='app-icon-svg-foreign-object'; File='docs/favicon.svg'; Addition='<foreignObject><p>unsafe</p></foreignObject>'; Error='Unsafe SVG content' }
+    )
+    foreach ($mutationCase in $dependencyMutations) {
+        Assert-ContractRejects -Name $mutationCase.Name -ExpectedError $mutationCase.Error -Mutate {
+            param($fixtureRoot)
+            $path = Join-Path $fixtureRoot $mutationCase.File
+            $content = Get-Content -Raw -LiteralPath $path
+            if ($mutationCase.File.EndsWith('.svg')) { $content = $content.Replace('</svg>', $mutationCase.Addition + '</svg>') }
+            else { $content += "`n" + $mutationCase.Addition }
+            Set-FixtureText -Path $path -Text $content
+        }
+    }
+
+    $pageMutations = @(
+        @{ Name='homepage-preview-marker'; Old='</body>'; New='<div class="preview-bar">Visual preview</div></body>'; Error='Forbidden prototype or private path' },
+        @{ Name='homepage-noindex'; Old='</head>'; New='<meta name="robots" content="noindex"></head>'; Error='Forbidden prototype or private path' },
+        @{ Name='homepage-private-path'; Old='</body>'; New='<a href="obj/private/report.md">report</a></body>'; Error='Forbidden prototype or private path' },
+        @{ Name='homepage-screenshot-case-mismatch'; Old='assets/product/settings-dark-en.png'; New='assets/product/Settings-dark-en.png'; Error='Required local dependency is absent or case-mismatched' },
+        @{ Name='homepage-third-store-cta'; Old='</body>'; New='<a href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=hsa-page-en">extra</a></body>'; Error='Store actions must be exactly two' },
+        @{ Name='homepage-missing-cta-campaign'; Old='data-cid="hsa-page-en"'; New=''; Error='Store actions must be exactly two' },
+        @{ Name='homepage-replaced-store-badge'; Old='src="assets/store-badge-en.svg"'; New='src="favicon.svg"'; Error='Store actions must use the confirmed' }
+    )
+    foreach ($mutationCase in $pageMutations) {
+        Assert-ContractRejects -Name $mutationCase.Name -ExpectedError $mutationCase.Error -Mutate {
+            param($fixtureRoot)
+            $path = Join-Path $fixtureRoot 'docs/index.html'
+            Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace($mutationCase.Old, $mutationCase.New))
+        }
+    }
+
+    Assert-ContractRejects -Name 'readme-wrong-store-product' -ExpectedError 'README must retain the confirmed en product badge' -Mutate {
+        param($fixtureRoot)
+        $path = Join-Path $fixtureRoot 'README.md'
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('9N9ZRJ2FKKS9', '9NKSVCPJL35J'))
+    }
+    Assert-ContractRejects -Name 'readme-wrong-image-root' -ExpectedError 'README must use exactly the seven approved' -Mutate {
+        param($fixtureRoot)
+        $path = Join-Path $fixtureRoot 'README.md'
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('docs/assets/product/', 'assets/product/'))
+    }
+    Assert-ContractRejects -Name 'readme-remote-markdown-image' -ExpectedError 'Unsafe local dependency URL' -Mutate {
+        param($fixtureRoot)
+        $path = Join-Path $fixtureRoot 'README.md'
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path) + "`n![tracking](https://tracker.invalid/pixel.png)")
+    }
 } finally {
     if (Test-Path -LiteralPath $temporaryRoot) {
-        Remove-Item -LiteralPath $temporaryRoot -Recurse -Force
+        Remove-ValidatedFixture -Path $temporaryRoot
     }
 }
 
