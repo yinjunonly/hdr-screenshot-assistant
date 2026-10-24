@@ -182,13 +182,16 @@ foreach ($location in $locations) {
 }
 
 if ($homepageContent -notmatch 'HDR Screenshot Assistant') { throw 'Homepage product name missing.' }
-if ($homepageContent -notmatch '(?i)help avoid HDR screenshots that turn pale or blown out') { throw 'Homepage headline must use the calibrated help-avoid outcome boundary.' }
+if ($homepageContent -notmatch '(?is)<h1\b[^>]*>\s*Keep HDR on\. Reduce washed-out or blown-out screenshots\.\s*</h1>') { throw 'Homepage headline must lead with keeping HDR on and reducing washed-out or blown-out screenshots.' }
+if ($homepageContent -notmatch '(?is)<p class="lede">[^<]*primary screen[^<]*Copy or save a PNG[^<]*</p>') { throw 'Homepage introduction must describe primary-screen capture and copy/save sharing.' }
+if ($homepageContent -notmatch 'exact HDR reproduction is not guaranteed' -or $homepageContent -notmatch 'does not preserve a full HDR image or replace Windows HDR Calibration') { throw 'Homepage must retain the calibrated output and full-HDR limitations.' }
 if ($homepageContent -notmatch 'in-memory|captured image') { throw 'Homepage must distinguish image tone adjustment from display controls.' }
 if ($homepageContent -notmatch '<link rel="icon" href="favicon\.svg">') { throw 'Homepage must declare the local favicon to avoid a default favicon request.' }
 
 $storeLinks=[regex]::Matches($homepageContent,'(?is)<a\b[^>]*data-cid="hsa-page-en"[^>]*>')
 if($storeLinks.Count -ne 1 -or $storeLinks[0].Value -notmatch 'href="https://apps\.microsoft\.com/detail/9N9ZRJ2FKKS9\?cid=hsa-page-en"'){throw 'Store action must use exactly the confirmed separate product URL and campaign.'}
-if($homepageContent -notmatch 'awaiting availability'){throw 'Store preparation must not claim the product is already available.'}
+if($homepageContent -match '(?i)awaiting availability|waiting for (?:availability|release)|product is reserved|in certification|under review|certification and public availability are still being prepared'){throw 'Homepage must not describe the published app as awaiting release, reserved or in certification.'}
+if($homepageContent -notmatch '(?is)<a\b[^>]*data-cid="hsa-page-en"[^>]*>\s*Available on Microsoft Store\s*</a>'){throw 'Published Store action must state Available on Microsoft Store.'}
 
 if($listing -notmatch 'minimum nonzero regular paid price in each eligible market'){throw 'Approved minimum paid market policy missing.'}
 if($listing -match 'US\$0.99-equivalent|CNY ¥7|30-day China-only 50%'){throw 'Obsolete price/promotion policy must not ship.'}

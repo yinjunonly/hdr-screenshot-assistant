@@ -188,12 +188,48 @@ try {
         Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('9N9ZRJ2FKKS9', '9NKSVCPJL35J'))
     }
 
-    Assert-ContractRejects -Name 'store-action-false-availability' -ExpectedError 'must not claim the product is already available' -Mutate {
+    Assert-ContractRejects -Name 'store-action-outdated-awaiting-status' -ExpectedError 'must not describe the published app as awaiting release' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'docs\index.html'
         $content = Get-Content -Raw -LiteralPath $path
-        $content = $content.Replace('awaiting availability', 'available now')
+        $content = $content.Replace('Available on Microsoft Store', 'Microsoft Store - awaiting availability')
         Set-FixtureText -Path $path -Text $content
+    }
+
+    Assert-ContractRejects -Name 'store-action-missing-available-label' -ExpectedError 'Published Store action must state Available on Microsoft Store' -Mutate {
+        param($fixtureRoot)
+        $path = Join-Path $fixtureRoot 'docs\index.html'
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Available on Microsoft Store', 'Open Microsoft Store'))
+    }
+
+    Assert-ContractRejects -Name 'store-note-outdated-reserved-status' -ExpectedError 'must not describe the published app as awaiting release' -Mutate {
+        param($fixtureRoot)
+        $path = Join-Path $fixtureRoot 'docs\index.html'
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Available now.', 'The product is reserved.'))
+    }
+
+    Assert-ContractRejects -Name 'store-note-outdated-certification-status' -ExpectedError 'must not describe the published app as awaiting release' -Mutate {
+        param($fixtureRoot)
+        $path = Join-Path $fixtureRoot 'docs\index.html'
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Available now.', 'The product is in certification.'))
+    }
+
+    Assert-ContractRejects -Name 'homepage-outcome-missing-hdr-on' -ExpectedError 'Homepage headline must lead with keeping HDR on' -Mutate {
+        param($fixtureRoot)
+        $path = Join-Path $fixtureRoot 'docs\index.html'
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Keep HDR on. Reduce washed-out or blown-out screenshots.', 'Reduce washed-out or blown-out screenshots.'))
+    }
+
+    Assert-ContractRejects -Name 'homepage-introduction-all-monitor-claim' -ExpectedError 'Homepage introduction must describe primary-screen capture' -Mutate {
+        param($fixtureRoot)
+        $path = Join-Path $fixtureRoot 'docs\index.html'
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Capture a region or your whole primary screen without turning HDR off.', 'Capture all monitors without turning HDR off.'))
+    }
+
+    Assert-ContractRejects -Name 'homepage-missing-calibrated-output-boundary' -ExpectedError 'Homepage must retain the calibrated output' -Mutate {
+        param($fixtureRoot)
+        $path = Join-Path $fixtureRoot 'docs\index.html'
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('exact HDR reproduction is not guaranteed', 'exact HDR reproduction is guaranteed'))
     }
 } finally {
     if (Test-Path -LiteralPath $temporaryRoot) {

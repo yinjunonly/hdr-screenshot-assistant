@@ -4,9 +4,9 @@
 
 ## English
 
-A lightweight Windows x64 tray app for capturing HDR screens as shareable, tone-mapped SDR PNGs. Capture a region or the primary screen, annotate, mosaic, copy, and save—all locally. Store requirement: Windows 10 version 2004 (build 19041) or later, including Windows 11, x64.
+Keep HDR on and reduce washed-out or blown-out screenshots. HDR Screenshot Assistant captures a region or your whole primary screen, then lets you copy or save a PNG that is easier to share. Add annotations or mosaic sensitive details when needed—all locally.
 
-[Microsoft Store — awaiting availability](https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-en) · [Website](https://yinjunonly.github.io/hdr-screenshot-assistant/) · [Support / issues](https://github.com/yinjunonly/hdr-screenshot-assistant/issues)
+[Available on Microsoft Store](https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-en) · [Website](https://yinjunonly.github.io/hdr-screenshot-assistant/) · [Support / issues](https://github.com/yinjunonly/hdr-screenshot-assistant/issues)
 
 ### Features
 
@@ -15,6 +15,8 @@ A lightweight Windows x64 tray app for capturing HDR screens as shareable, tone-
 - Image tone controls affect captured pixels only, not your display settings.
 - Configurable global shortcuts, a light/dark tray menu, and optional start with Windows (off by default).
 - English, Simplified Chinese, Traditional Chinese, German, Japanese, Korean and Russian; Auto follows Windows.
+
+Requires Windows 10 version 2004 (build 19041) or later, including Windows 11, x64.
 
 ### Everyday use
 
@@ -47,9 +49,9 @@ Source is [MIT](LICENSE), retaining upstream contributors' copyright. Adapted Fl
 
 ## 中文
 
-轻量 Windows x64 托盘截图工具：将 HDR 屏幕内容映射为便于分享的 SDR PNG，支持区域/主屏全屏截图、标注、马赛克、复制和保存，处理均在本机完成。Store 版本要求 Windows 10 2004（内部版本19041）或更新系统（含 Windows 11），x64。
+开着 HDR 截图，也不容易发白过曝。HDR Screenshot Assistant 不用先关 HDR，就能截取区域或整个主屏幕，减少截图发白和过曝，直接复制或保存便于分享的 PNG。需要时还能加标注、用马赛克遮住敏感信息，处理均在本机完成。
 
-[Microsoft Store（等待上架）](https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-zh) · [产品网站](https://yinjunonly.github.io/hdr-screenshot-assistant/) · [问题反馈](https://github.com/yinjunonly/hdr-screenshot-assistant/issues)
+[Microsoft Store（已上架）](https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-zh) · [产品网站](https://yinjunonly.github.io/hdr-screenshot-assistant/) · [问题反馈](https://github.com/yinjunonly/hdr-screenshot-assistant/issues)
 
 ### 功能与使用
 
@@ -61,11 +63,13 @@ Source is [MIT](LICENSE), retaining upstream contributors' copyright. Adapted Fl
 - 确定保存并收起设置，应用保存但不收起，取消/Esc/关闭窗口丢弃未应用的修改；原生最小化按钮会将设置放到任务栏，同时保留托盘入口；从托盘“退出”才能结束。
 - 自动复制到剪贴板、全屏截图后打开编辑器默认开启，均可在设置中关闭。没有截图历史浏览器或“编辑上次截图”。
 
+需要 Windows 10 2004（内部版本 19041）或更新系统（含 Windows 11），x64。
+
 多显示器限制：更改主显示器后，请退出并重新启动本应用；正在运行的截图辅助进程不会动态切换到新设定的主显示器。
 
 ### 色彩与隐私边界
 
-导出的是色调映射后的 SDR PNG，不是完整 HDR 存档；不会调节显示器或 Windows SDR 亮度，不能替代 Windows HDR Calibration，也不承诺任意 HDR 内容或字体色值完全保真。原内容已有的文字彩边可能保留。
+导出的是色调映射后的 SDR PNG，不是完整 HDR 存档；不会调节显示器或 Windows SDR 亮度，不能替代 Windows HDR Calibration。效果因设备设置与校准而异，不承诺任意 HDR 内容或字体色值完全保真。原内容已有的文字彩边可能保留。
 
 不使用账号、遥测、云端图片存储或网络上传。设置保存在当前用户注册表，当前截图编辑流程使用本地临时 BMP；临时文件不是加密相册。自动复制开启时，图片会进入系统剪贴板；Windows 剪贴板历史/同步及其他应用的访问由系统控制。详见[隐私说明](https://yinjunonly.github.io/hdr-screenshot-assistant/privacy.html)。
 
