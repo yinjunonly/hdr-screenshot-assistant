@@ -7,6 +7,9 @@
   <meta name="description" content="Keep HDR on. HDR Screenshot Assistant helps reduce washed-out or blown-out screenshots, with local annotation, clipboard copy and PNG save.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://yinjunonly.github.io/hdr-screenshot-assistant/">
+  <link rel="alternate" hreflang="en" href="https://yinjunonly.github.io/hdr-screenshot-assistant/">
+  <link rel="alternate" hreflang="zh-CN" href="https://yinjunonly.github.io/hdr-screenshot-assistant/zh-cn.html">
+  <link rel="alternate" hreflang="x-default" href="https://yinjunonly.github.io/hdr-screenshot-assistant/">
   <link rel="stylesheet" href="styles.css">
   <title>HDR Screenshot Assistant</title>
 </head>
@@ -18,10 +21,11 @@
       <span>HDR Screenshot Assistant</span>
     </a>
     <nav class="links" aria-label="Primary">
-      <a href="#screenshots">Screenshots</a>
+      <a href="#comparison">Compare</a>
       <a href="#how-it-works">How it works</a>
       <a href="#faq">FAQ</a>
       <a href="support.html">Support</a>
+      <a href="zh-cn.html" lang="zh-CN" hreflang="zh-CN">简体中文</a>
     </nav>
   </header>
 
@@ -30,21 +34,32 @@
       <div class="hero-inner wrap">
         <div class="hero-copy">
           <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Native Windows screenshot utility</p>
-          <h1 id="headline">Keep HDR on.<br>Get clearer screenshots.</h1>
-          <p class="lead">Helps reduce washed-out or blown-out screenshots while Windows HDR stays on. Capture a region or your whole primary screen, then copy or save a PNG that’s easier to share.</p>
+          <h1 id="headline">Keep HDR on.<br><span>Reduce washed-out screenshots.</span></h1>
+          <p class="lead">Capture a region or your whole primary screen, then annotate, copy or save a PNG for sharing. Bright highlights are mapped into an SDR image while Windows HDR stays on.</p>
           <div class="actions">
             <a class="store-badge" data-cid="hsa-page-en" href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=hsa-page-en" aria-label="Get HDR Screenshot Assistant from Microsoft Store">
               <img src="assets/store-badge-en.svg" width="212" height="64" alt="Get it from Microsoft">
             </a>
-            <a class="ghost" href="#screenshots">View screenshots <span aria-hidden="true">↓</span></a>
+            <a class="ghost" href="#comparison">See the difference <span aria-hidden="true">↓</span></a>
           </div>
           <p class="purchase-note">Available now · One-time purchase · No trial</p>
           <p class="compatibility">Windows 10 version 2004+ or Windows 11 · x64</p>
         </div>
-        <figure class="hero-visual">
-          <div class="visual-label"><span class="eyebrow">The actual app</span><span>Dark settings</span></div>
-          <img class="app-window" src="assets/product/settings-dark-en.png" width="564" height="724" alt="HDR Screenshot Assistant settings in dark mode, with capture actions, shortcuts and preferences">
-          <figcaption>Set your shortcuts. Keep the app in your tray.</figcaption>
+        <figure id="comparison" class="hero-comparison">
+          <a class="comparison-link" href="assets/product/hdr-comparison-en.png" aria-label="Open the full-size same-source processing comparison">
+            <div class="comparison-grid">
+              <div class="comparison-card">
+                <span class="comparison-label">SDR conversion without highlight mapping</span>
+                <span class="comparison-scene comparison-before"><img src="assets/product/hdr-comparison-en.png" width="1920" height="1080" alt="Same HDR city scene converted to SDR without highlight mapping"></span>
+              </div>
+              <div class="comparison-card">
+                <span class="comparison-label">HDR Screenshot Assistant output</span>
+                <span class="comparison-scene comparison-after"><img src="assets/product/hdr-comparison-en.png" width="1920" height="1080" alt="The same HDR city scene processed by HDR Screenshot Assistant"></span>
+              </div>
+            </div>
+            <span class="comparison-zoom">Open full-size comparison <span aria-hidden="true">↗</span></span>
+          </a>
+          <figcaption class="comparison-note">Same HDR source · Processing demonstration, not a desktop capture. SDR output; results vary by content and settings. Scene areas shown above; open for the complete original artwork.</figcaption>
         </figure>
       </div>
       <div class="hero-foot wrap" aria-label="At a glance">

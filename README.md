@@ -10,12 +10,21 @@ Keep HDR on and reduce washed-out or blown-out screenshots. HDR Screenshot Assis
 
 <a href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-en"><img src="docs/assets/store-badge-en.svg" alt="Get it from Microsoft" width="200"></a>
 
+One-time purchase · No trial.
+
 [Available on Microsoft Store](https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-en) · [Website](https://yinjunonly.github.io/hdr-screenshot-assistant/) · [Support / issues](https://github.com/yinjunonly/hdr-screenshot-assistant/issues)
 
-<p>
-  <img src="docs/assets/product/settings-dark-en.png" alt="HDR Screenshot Assistant settings in English, dark theme" width="360">
-  <img src="docs/assets/product/settings-light-en.png" alt="HDR Screenshot Assistant settings in English, light theme" width="360">
-</p>
+[![Same-source HDR-to-SDR processing illustration](docs/assets/product/hdr-comparison-en.png)](docs/assets/product/hdr-comparison-en.png)
+
+Same-source processing illustration, not a live desktop capture comparison. Output is tone-mapped SDR; results vary with content and HDR setup. Click the image for full size.
+
+### Quick start
+
+1. Launch the app, then press **Ctrl+Alt+S** to select a region.
+2. Add annotations or mosaic sensitive details in the editor if needed.
+3. Copy the image or save it as a PNG to share.
+
+For the whole primary screen, use **Ctrl+Alt+Shift+S**. Shortcuts are configurable; conflicts with another app may prevent registration.
 
 ### Features
 
@@ -27,7 +36,13 @@ Keep HDR on and reduce washed-out or blown-out screenshots. HDR Screenshot Assis
 
 Requires Windows 10 version 2004 (build 19041) or later, including Windows 11, x64.
 
-### Everyday use
+<details>
+<summary>Settings screenshots and everyday-use details</summary>
+
+<p>
+  <img src="docs/assets/product/settings-dark-en.png" alt="HDR Screenshot Assistant settings in English, dark theme" width="360">
+  <img src="docs/assets/product/settings-light-en.png" alt="HDR Screenshot Assistant settings in English, light theme" width="360">
+</p>
 
 Open settings from the tray, choose region or fullscreen capture, or configure shortcuts. Defaults are Ctrl+Alt+S (region) and Ctrl+Alt+Shift+S (fullscreen); shortcut conflicts may prevent registration. OK saves and hides settings, Apply saves without hiding, and Cancel/Escape/close discards unapplied edits. The native minimize button puts settings on the taskbar while the tray remains available; choose Exit in the tray to quit.
 
@@ -35,13 +50,16 @@ Automatic clipboard copy and fullscreen editor are enabled by default and config
 
 Multi-monitor limitation: restart the app after changing the primary display. The running capture helper does not dynamically switch its capture target to a newly selected primary display.
 
+</details>
+
 ### Color and privacy
 
 Output is SDR PNG, not a full-HDR archival format. Tone mapping changes brightness/color; it cannot promise exact original HDR reproduction or remove source text-rendering color fringes. Results depend on Windows/monitor HDR configuration and calibration. The app does not change monitor brightness or Windows SDR brightness and does not replace Windows HDR Calibration.
 
 No account, telemetry, cloud image storage or network image upload is used. Settings live in the user's Windows registry; capture/edit temporary BMPs remain local. The automatic clipboard preference can put captured content on the Windows clipboard; Windows clipboard history/sync and other apps are outside this app's control. See [privacy](https://yinjunonly.github.io/hdr-screenshot-assistant/privacy.html).
 
-### Build and verify
+<details>
+<summary>Build and verify</summary>
 
 Windows x64, MinGW-w64 g++, and the Windows SDK are required. Build locally:
 
@@ -51,6 +69,8 @@ powershell -ExecutionPolicy Bypass -File .\verify.ps1
 ~~~
 
 The three executables are emitted to bin/. Command/settings tests use an isolated registry hive; image/render tests use synthetic fixtures. Optional native GUI contracts use -IncludeGuiTests on verify.ps1 and do not establish physical mixed-monitor behavior. Live capture/clipboard/startup tests need separate consent. MSIX packaging requires explicit confirmed Partner Center identity arguments and runs the complete verification gate; it never signs, installs or uploads automatically.
+
+</details>
 
 ### License and availability
 
@@ -62,12 +82,21 @@ Source is [MIT](LICENSE), retaining upstream contributors' copyright. Adapted Fl
 
 <a href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-zh"><img src="docs/assets/store-badge-zh.svg" alt="从 Microsoft 获取" width="200"></a>
 
-[Microsoft Store（已上架）](https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-zh) · [产品网站](https://yinjunonly.github.io/hdr-screenshot-assistant/) · [问题反馈](https://github.com/yinjunonly/hdr-screenshot-assistant/issues)
+一次性付费 · 无试用。
 
-<p>
-  <img src="docs/assets/product/settings-dark-zh.png" alt="HDR Screenshot Assistant 简体中文设置，深色主题" width="360">
-  <img src="docs/assets/product/settings-light-zh.png" alt="HDR Screenshot Assistant 简体中文设置，浅色主题" width="360">
-</p>
+[Microsoft Store（已上架）](https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-zh) · [产品网站](https://yinjunonly.github.io/hdr-screenshot-assistant/zh-cn.html) · [问题反馈](https://github.com/yinjunonly/hdr-screenshot-assistant/issues)
+
+[![同源 HDR 转 SDR 处理示意](docs/assets/product/hdr-comparison-zh.png)](docs/assets/product/hdr-comparison-zh.png)
+
+同源处理示意，并非桌面截图实测对比。输出为色调映射后的 SDR，实际效果随内容与 HDR 设置而异。点击图片可查看原图。
+
+### 快速开始
+
+1. 启动应用，按 **Ctrl+Alt+S** 选择截图区域。
+2. 按需在编辑器中添加标注，或用马赛克遮住敏感信息。
+3. 复制图片，或保存为 PNG 后分享。
+
+截取整个主屏幕可按 **Ctrl+Alt+Shift+S**。快捷键可修改；被其他程序占用时可能无法注册。
 
 ### 功能与使用
 
@@ -76,12 +105,24 @@ Source is [MIT](LICENSE), retaining upstream contributors' copyright. Adapted Fl
 - 默认区域快捷键 Ctrl+Alt+S、全屏 Ctrl+Alt+Shift+S，可修改；被其他程序占用时可能无法注册。
 - 托盘菜单跟随亮/暗主题；开机自启为可选项，默认关闭。
 - 支持简中、繁中、英语、德语、日语、韩语、俄语，自动模式跟随 Windows。
-- 确定保存并收起设置，应用保存但不收起，取消/Esc/关闭窗口丢弃未应用的修改；原生最小化按钮会将设置放到任务栏，同时保留托盘入口；从托盘“退出”才能结束。
-- 自动复制到剪贴板、全屏截图后打开编辑器默认开启，均可在设置中关闭。没有截图历史浏览器或“编辑上次截图”。
 
 需要 Windows 10 2004（内部版本 19041）或更新系统（含 Windows 11），x64。
 
+<details>
+<summary>设置截图与日常使用细节</summary>
+
+<p>
+  <img src="docs/assets/product/settings-dark-zh.png" alt="HDR Screenshot Assistant 简体中文设置，深色主题" width="360">
+  <img src="docs/assets/product/settings-light-zh.png" alt="HDR Screenshot Assistant 简体中文设置，浅色主题" width="360">
+</p>
+
+从托盘打开设置。确定保存并收起设置，应用保存但不收起，取消/Esc/关闭窗口丢弃未应用的修改；原生最小化按钮会将设置放到任务栏，同时保留托盘入口；从托盘“退出”才能结束。
+
+自动复制到剪贴板、全屏截图后打开编辑器默认开启，均可在设置中关闭。没有截图历史浏览器或“编辑上次截图”。
+
 多显示器限制：更改主显示器后，请退出并重新启动本应用；正在运行的截图辅助进程不会动态切换到新设定的主显示器。
+
+</details>
 
 ### 色彩与隐私边界
 

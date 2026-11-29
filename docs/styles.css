@@ -30,7 +30,26 @@ a:focus-visible, summary:focus-visible { outline: 3px solid var(--accent-2); out
 .links a { text-decoration: none; white-space: nowrap; }
 .links a:hover, .footer a:hover { color: var(--text); }
 .hero { padding: 56px 0 0; background: radial-gradient(ellipse at 78% 36%, rgba(103, 214, 160, .065), transparent 48%), var(--bg); }
-.hero-inner { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .85fr); align-items: center; gap: clamp(40px, 6vw, 88px); }
+.hero-inner { display: grid; grid-template-columns: 1fr; gap: 38px; }
+.hero-copy { max-width: 1000px; }
+.hero h1 { max-width: 1000px; }
+.hero h1 span { color: #8cdeef; }
+.hero .lead { max-width: 780px; }
+.hero-comparison { min-width: 0; scroll-margin-top: 120px; }
+.comparison-link { display: block; text-decoration: none; border-radius: 10px; }
+.comparison-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.comparison-card { min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: #18222e; }
+.comparison-label { display: flex; align-items: center; min-height: 62px; padding: 14px 18px; font-size: 15px; font-weight: 600; line-height: 1.4; }
+.comparison-card:last-child .comparison-label { color: #a1e8f5; background: #172c37; }
+/* Show each complete 864 × 486 scene from the unmodified 1920 × 1080 artwork.
+   Native HTML supplies readable labels; the link still opens the entire original. */
+.comparison-scene { display: block; position: relative; overflow: hidden; aspect-ratio: 16 / 9; background: #0b111b; }
+.comparison-scene img { position: absolute; width: 222.222222%; max-width: none; height: auto; top: -89.917695%; }
+.comparison-before img { left: -9.259259%; }
+.comparison-after img { left: -112.962963%; }
+.comparison-zoom { display: block; margin-top: 12px; color: #a1e8f5; font-size: 13px; text-align: right; text-decoration: underline; text-underline-offset: 4px; }
+.comparison-link:hover .comparison-card { border-color: #8cdeef; }
+.comparison-note { max-width: 850px; margin-top: 12px; color: var(--muted); font-size: 13px; line-height: 1.6; }
 .eyebrow { margin: 0 0 18px; color: var(--accent); font-size: 13px; font-weight: 700; line-height: 1.4; text-transform: uppercase; letter-spacing: .04em; }
 .hero-copy .eyebrow { display: flex; align-items: center; gap: 9px; }
 .status-dot { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; flex: 0 0 auto; }
@@ -105,7 +124,7 @@ main > section.closing { background: #f4f7f9; color: #101417; }
 @media (max-width: 1000px) {
   .links { gap: 16px; }
   .links a:nth-child(2) { display: none; }
-  .hero-inner { gap: 34px; grid-template-columns: 1.2fr .8fr; }
+  .hero-inner { gap: 34px; }
   h1 { font-size: clamp(42px, 5.5vw, 58px); }
   .hero-visual { max-width: 325px; }
   .lead { font-size: 18px; }
@@ -121,6 +140,8 @@ main > section.closing { background: #f4f7f9; color: #101417; }
   .hero { padding-top: 42px; }
   .hero-inner { grid-template-columns: 1fr; gap: 38px; }
   .hero-copy { max-width: 560px; }
+  .comparison-grid { grid-template-columns: 1fr; gap: 18px; }
+  .comparison-label { min-height: 54px; font-size: 14px; }
   h1 { font-size: clamp(40px, 8vw, 59px); }
   .lead { max-width: 540px; }
   .hero-visual { max-width: 360px; justify-self: center; }

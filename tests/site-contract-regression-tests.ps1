@@ -228,7 +228,7 @@ try {
     Assert-ContractRejects -Name 'homepage-outcome-missing-hdr-on' -ExpectedError 'Homepage headline must lead with keeping HDR on' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'docs\index.html'
-        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Keep HDR on.<br>Get clearer screenshots.', 'Get clearer screenshots.'))
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Keep HDR on.<br><span>Reduce washed-out screenshots.</span>', 'Get clearer screenshots.'))
     }
 
     Assert-ContractRejects -Name 'homepage-introduction-all-monitor-claim' -ExpectedError 'Homepage introduction must describe primary-screen capture' -Mutate {
@@ -296,17 +296,40 @@ try {
         }
     }
 
+    $localizedMutations = @(
+        @{ Name='chinese-wrong-campaign'; File='docs/zh-cn.html'; Old='hsa-page-zh'; New='hsa-page-en'; Error='Forbidden remote HTML URL' },
+        @{ Name='chinese-wrong-canonical'; File='docs/zh-cn.html'; Old='rel="canonical" href="https://yinjunonly.github.io/hdr-screenshot-assistant/zh-cn.html"'; New='rel="canonical" href="https://yinjunonly.github.io/hdr-screenshot-assistant/"'; Error='Chinese landing page must retain' },
+        @{ Name='chinese-wrong-comparison'; File='docs/zh-cn.html'; Old='assets/product/hdr-comparison-zh.png'; New='assets/product/hdr-comparison-en.png'; Error='Landing page must show and link' },
+        @{ Name='chinese-missing-demo-boundary'; File='docs/zh-cn.html'; Old='SDR PNG'; New='HDR PNG'; Error='Chinese landing page must retain' },
+        @{ Name='english-missing-demo-boundary'; File='docs/index.html'; Old='Processing demonstration, not a desktop capture'; New='Desktop capture'; Error='English landing page must retain' },
+        @{ Name='sitemap-missing-chinese'; File='docs/sitemap.xml'; Old='https://yinjunonly.github.io/hdr-screenshot-assistant/zh-cn.html'; New='https://yinjunonly.github.io/hdr-screenshot-assistant/support.html'; Error='Sitemap must include' },
+        @{ Name='readme-wrong-chinese-entry'; File='README.md'; Old='https://yinjunonly.github.io/hdr-screenshot-assistant/zh-cn.html'; New='https://yinjunonly.github.io/hdr-screenshot-assistant/'; Error='README must retain localized entry' }
+    )
+    foreach ($mutationCase in $localizedMutations) {
+        Assert-ContractRejects -Name $mutationCase.Name -ExpectedError $mutationCase.Error -Mutate {
+            param($fixtureRoot)
+            $path = Join-Path $fixtureRoot $mutationCase.File
+            Set-FixtureText -Path $path -Text ((Get-Content -Raw -Encoding UTF8 -LiteralPath $path).Replace($mutationCase.Old, $mutationCase.New))
+        }
+    }
+    foreach ($language in @('en','zh')) {
+        Assert-ContractRejects -Name "missing-comparison-$language" -ExpectedError 'Required local dependency is absent or case-mismatched' -Mutate {
+            param($fixtureRoot)
+            Remove-Item -LiteralPath (Join-Path $fixtureRoot "docs/assets/product/hdr-comparison-$language.png") -Force
+        }
+    }
+
     Assert-ContractRejects -Name 'readme-wrong-store-product' -ExpectedError 'README must retain the confirmed en product badge' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'README.md'
         Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('9N9ZRJ2FKKS9', '9NKSVCPJL35J'))
     }
-    Assert-ContractRejects -Name 'readme-wrong-image-root' -ExpectedError 'README must use exactly the seven approved' -Mutate {
+    Assert-ContractRejects -Name 'readme-wrong-image-root' -ExpectedError 'README must use exactly the nine approved' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'README.md'
         Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('docs/assets/product/', 'assets/product/'))
     }
-    Assert-ContractRejects -Name 'readme-remote-markdown-image' -ExpectedError 'Unsafe local dependency URL' -Mutate {
+    Assert-ContractRejects -Name 'readme-remote-markdown-image' -ExpectedError 'README must use exactly the nine approved' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'README.md'
         Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path) + "`n![tracking](https://tracker.invalid/pixel.png)")

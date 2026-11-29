@@ -7,6 +7,7 @@ $ErrorActionPreference = 'Stop'
 $repositoryRoot = (Resolve-Path -LiteralPath $RepositoryRoot).Path
 $docsPath = Join-Path $repositoryRoot 'docs'
 $homePath = Join-Path $docsPath 'index.html'
+$chinesePath = Join-Path $docsPath 'zh-cn.html'
 $listingPath = Join-Path $repositoryRoot 'store\listing-draft.md'
 $privacyPath = Join-Path $docsPath 'privacy.html'
 $supportPath = Join-Path $docsPath 'support.html'
@@ -15,7 +16,7 @@ $faviconPath = Join-Path $docsPath 'favicon.svg'
 $staticPagesMarker=Join-Path $docsPath '.nojekyll'
 $readmePath = Join-Path $repositoryRoot 'README.md'
 
-foreach ($requiredPath in @($homePath, $listingPath, $privacyPath, $supportPath, $sitemapPath, $faviconPath, $staticPagesMarker, $readmePath)) {
+foreach ($requiredPath in @($homePath, $chinesePath, $listingPath, $privacyPath, $supportPath, $sitemapPath, $faviconPath, $staticPagesMarker, $readmePath)) {
     if (-not (Test-Path -LiteralPath $requiredPath)) {
         throw "Required Task 5 material is absent: $requiredPath"
     }
@@ -28,7 +29,7 @@ if ($htmlFiles.Count -eq 0) {
 
 $htmlByName = @{}
 foreach ($htmlFile in $htmlFiles) {
-    $htmlByName[$htmlFile.Name] = Get-Content -Raw -LiteralPath $htmlFile.FullName
+    $htmlByName[$htmlFile.Name] = Get-Content -Raw -Encoding UTF8 -LiteralPath $htmlFile.FullName
 }
 
 $homepageContent = $htmlByName['index.html']
@@ -166,13 +167,15 @@ foreach ($page in $htmlFiles) {
             throw "Forbidden $($forbidden.Name) in shipped HTML page: $($page.Name)"
         }
     }
-    if ($page.Name -ne 'index.html' -and $pageContent -match '(?i)\b(?:apps\.microsoft\.com|microsoft\.com/store)\b') {
+    $landingPage = $page.Name -in @('index.html', 'zh-cn.html')
+    $expectedCid = if ($page.Name -eq 'zh-cn.html') { 'hsa-page-zh' } else { 'hsa-page-en' }
+    if (-not $landingPage -and $pageContent -match '(?i)\b(?:apps\.microsoft\.com|microsoft\.com/store)\b') {
         throw "Microsoft Store domain must not appear before the product URL exists: $($page.Name)"
     }
 
     foreach ($attributeValue in Get-AttributeValues -Content $pageContent -AttributeNames $remoteAttributeNames) {
         $normalized=Normalize-UrlValue -Value $attributeValue
-        $approved=$normalized -cmatch '^https://yinjunonly\.github\.io/hdr-screenshot-assistant/(?:|privacy\.html|support\.html)$' -or $normalized -ceq 'https://github.com/yinjunonly/hdr-screenshot-assistant/issues' -or ($page.Name -eq 'index.html' -and $normalized -in @('https://github.com/yinjunonly/hdr-screenshot-assistant', 'https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=hsa-page-en'))
+        $approved=$normalized -cmatch '^https://yinjunonly\.github\.io/hdr-screenshot-assistant/(?:|zh-cn\.html|privacy\.html|support\.html)$' -or $normalized -ceq 'https://github.com/yinjunonly/hdr-screenshot-assistant/issues' -or ($landingPage -and $normalized -cin @('https://github.com/yinjunonly/hdr-screenshot-assistant', "https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=$expectedCid"))
         if ((Test-RemoteUrlValue -Value $attributeValue) -and -not $approved) {
             throw "Forbidden remote HTML URL in shipped HTML page: $($page.Name)"
         }
@@ -206,7 +209,7 @@ foreach ($page in $htmlFiles) {
 
     foreach ($tag in [regex]::Matches($pageContent, '(?is)<(?:img|link|source|video|audio|object|iframe|embed)\b[^>]*>')) {
         $names = @('src', 'poster', 'data')
-        if ($tag.Value -match '(?is)^<link\b' -and $tag.Value -notmatch '(?i)rel="canonical"') { $names += 'href' }
+        if ($tag.Value -match '(?is)^<link\b' -and $tag.Value -notmatch '(?i)rel="(?:canonical|alternate)"') { $names += 'href' }
         foreach ($value in Get-AttributeValues -Content $tag.Value -AttributeNames $names) {
             Assert-LocalDependency -Value $value -BaseDirectory $docsPath -PublicRoot $docsPath
         }
@@ -227,14 +230,14 @@ foreach ($page in $htmlFiles) {
     $cidMatches = [regex]::Matches($pageContent, '(?i)\bdata-cid\s*=\s*["''](?<cid>[^"'']+)["'']')
     foreach ($cidMatch in $cidMatches) {
         $cid = $cidMatch.Groups['cid'].Value
-        if ($page.Name -ne 'index.html' -or $cid -ne 'hsa-page-en') {
+        if (-not $landingPage -or $cid -cne $expectedCid) {
             throw "Unexpected campaign ID '$cid' in shipped HTML page: $($page.Name)"
         }
     }
 
     $hsaMatches = [regex]::Matches($pageContent, '(?i)\bhsa-[a-z0-9-]+\b')
     foreach ($hsaMatch in $hsaMatches) {
-        if ($page.Name -ne 'index.html' -or $hsaMatch.Value -ne 'hsa-page-en') {
+        if (-not $landingPage -or $hsaMatch.Value -cne $expectedCid) {
             throw "Unexpected hsa-* marker '$($hsaMatch.Value)' in shipped HTML page: $($page.Name)"
         }
     }
@@ -269,9 +272,30 @@ foreach ($location in $locations) {
         throw "Sitemap contains a non-screenshot-app URL: $location"
     }
 }
+if (@($locations | Where-Object { $_ -ceq 'https://yinjunonly.github.io/hdr-screenshot-assistant/zh-cn.html' }).Count -ne 1) { throw 'Sitemap must include the Chinese landing page exactly once.' }
+
+foreach ($language in @('en', 'zh')) {
+    $pageName = if ($language -eq 'en') { 'index.html' } else { 'zh-cn.html' }
+    $content = $htmlByName[$pageName]
+    $image = "assets/product/hdr-comparison-$language.png"
+    if (@(Get-AttributeValues $content @('src')) -cnotcontains $image -or $content -notmatch ('href="' + [regex]::Escape($image) + '"')) { throw "Landing page must show and link its approved comparison: $pageName" }
+    foreach ($theme in @('dark','light')) {
+        if (@(Get-AttributeValues $content @('src')) -cnotcontains "assets/product/settings-$theme-$language.png") { throw "Landing page must retain settings screenshots: $pageName" }
+    }
+    $cid = "hsa-page-$language"
+    $links = @([regex]::Matches($content, '(?is)<a\b[^>]*>.*?</a>') | Where-Object { $_.Value -match 'apps\.microsoft\.com' })
+    if ($links.Count -ne 2 -or @(Get-AttributeValues $content @('data-cid')).Count -ne 2) { throw "Store actions must be exactly two confirmed product badge CTAs: $pageName" }
+    foreach ($link in $links) {
+        if ($link.Value -notmatch ('data-cid="' + $cid + '"') -or $link.Value -notmatch ('src="assets/store-badge-' + $language + '\.svg"')) { throw "Store actions must use the confirmed localized badge and campaign: $pageName" }
+    }
+    if ($content -notmatch 'href="styles\.css"' -or $content -notmatch 'hreflang="zh-CN"' -or $content -notmatch 'hreflang="en"') { throw "Landing page must retain local styling and language links: $pageName" }
+}
+$chinese = $htmlByName['zh-cn.html']
+if ($chinese -notmatch '<html lang="zh-CN">' -or $chinese -notmatch 'rel="canonical" href="https://yinjunonly\.github\.io/hdr-screenshot-assistant/zh-cn\.html"' -or $chinese -notmatch '\u540c\u6e90' -or $chinese -notmatch '\u975e\u684c\u9762 HDR \u5b9e\u6d4b' -or $chinese -notmatch 'SDR PNG' -or $chinese -notmatch '\u4e00\u6b21\u6027\u8d2d\u4e70' -or $chinese -notmatch '\u65e0\u8bd5\u7528' -or $chinese -notmatch 'Windows HDR Calibration' -or $chinese -notmatch '\u4e3b\u663e\u793a\u5668\u540e\u8bf7\u91cd\u542f') { throw 'Chinese landing page must retain locale, canonical, demonstration, purchase and output boundaries.' }
+if ($homepageContent -notmatch 'Processing demonstration, not a desktop capture' -or $homepageContent -notmatch 'SDR output; results vary') { throw 'English landing page must retain the demonstration and SDR boundaries.' }
 
 if ($homepageContent -notmatch 'HDR Screenshot Assistant') { throw 'Homepage product name missing.' }
-if ($homepageContent -notmatch '(?is)<h1\b[^>]*>\s*Keep HDR on\.<br>Get clearer screenshots\.\s*</h1>') { throw 'Homepage headline must lead with keeping HDR on and clearer screenshots.' }
+if ($homepageContent -notmatch '(?is)<h1\b[^>]*>\s*Keep HDR on\.<br><span>Reduce washed-out screenshots\.</span>\s*</h1>') { throw 'Homepage headline must lead with keeping HDR on and clearer screenshots.' }
 if ($homepageContent -notmatch '(?is)<p class="lead">[^<]*primary screen[^<]*copy or save a PNG[^<]*</p>') { throw 'Homepage introduction must describe primary-screen capture and copy/save sharing.' }
 if ($homepageContent -notmatch 'exact HDR reproduction is not guaranteed' -or $homepageContent -notmatch 'Does it preserve the full HDR image\?</summary><p>No\.' -or $homepageContent -notmatch 'does not replace Windows HDR Calibration') { throw 'Homepage must retain the calibrated output and full-HDR limitations.' }
 if ($homepageContent -notmatch 'in-memory|captured image') { throw 'Homepage must distinguish image tone adjustment from display controls.' }
@@ -298,12 +322,14 @@ foreach ($forbidden in $forbiddenSitePatterns) {
 }
 $expectedReadmeImages = @('docs/favicon.svg', 'docs/assets/store-badge-en.svg', 'docs/assets/store-badge-zh.svg')
 foreach ($language in @('en', 'zh')) {
+    $expectedReadmeImages += "docs/assets/product/hdr-comparison-$language.png"
     foreach ($theme in @('dark', 'light')) { $expectedReadmeImages += "docs/assets/product/settings-$theme-$language.png" }
     $badgeLink = '<a href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-' + $language + '"><img src="docs/assets/store-badge-' + $language + '.svg"'
     if (-not $readme.Contains($badgeLink)) { throw "README must retain the confirmed $language product badge and campaign." }
 }
 $actualReadmeImages = @(Get-AttributeValues $readme @('src'))
-if (@(Compare-Object ($expectedReadmeImages | Sort-Object) ($actualReadmeImages | Sort-Object) -CaseSensitive).Count -ne 0) { throw 'README must use exactly the seven approved repository-relative image paths.' }
+foreach ($image in [regex]::Matches($readme, '!\[[^\]]*\]\((?<url>[^)\s]+)')) { $actualReadmeImages += $image.Groups['url'].Value }
+if (@(Compare-Object ($expectedReadmeImages | Sort-Object) ($actualReadmeImages | Sort-Object) -CaseSensitive).Count -ne 0) { throw 'README must use exactly the nine approved repository-relative image paths.' }
 foreach ($image in $actualReadmeImages) { Assert-LocalDependency -Value $image -BaseDirectory $repositoryRoot -PublicRoot $repositoryRoot }
 foreach ($image in [regex]::Matches($readme, '!\[[^\]]*\]\((?<url>[^)\s]+)')) {
     Assert-LocalDependency -Value $image.Groups['url'].Value -BaseDirectory $repositoryRoot -PublicRoot $repositoryRoot
@@ -311,6 +337,7 @@ foreach ($image in [regex]::Matches($readme, '!\[[^\]]*\]\((?<url>[^)\s]+)')) {
 foreach ($url in [regex]::Matches($readme, 'https://apps\.microsoft\.com/[^\s"<>\)]+')) {
     if ($url.Value -cnotin @('https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-en', 'https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-zh')) { throw 'README Store links must retain the confirmed standalone product and bilingual campaigns.' }
 }
+if ($readme -notmatch 'https://yinjunonly.github.io/hdr-screenshot-assistant/zh-cn.html' -or $readme -notmatch 'One-time purchase \u00b7 No trial' -or $readme -notmatch '\u4e00\u6b21\u6027\u4ed8\u8d39 \u00b7 \u65e0\u8bd5\u7528' -or $readme -notmatch 'not a live desktop capture comparison' -or $readme -notmatch '\u5e76\u975e\u684c\u9762\u622a\u56fe\u5b9e\u6d4b\u5bf9\u6bd4') { throw 'README must retain localized entry, purchase and demonstration boundaries.' }
 
 if($listing -notmatch 'minimum nonzero regular paid price in each eligible market'){throw 'Approved minimum paid market policy missing.'}
 if($listing -match 'US\$0.99-equivalent|CNY ¥7|30-day China-only 50%'){throw 'Obsolete price/promotion policy must not ship.'}
