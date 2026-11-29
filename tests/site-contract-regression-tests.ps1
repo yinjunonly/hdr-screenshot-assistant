@@ -377,15 +377,25 @@ try {
         $path = Join-Path $fixtureRoot 'README.md'
         Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('9N9ZRJ2FKKS9', '9NKSVCPJL35J'))
     }
-    Assert-ContractRejects -Name 'readme-wrong-image-root' -ExpectedError 'README must use exactly the nine approved' -Mutate {
+    Assert-ContractRejects -Name 'readme-wrong-image-root' -ExpectedError 'README must use exactly the approved' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'README.md'
         Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('docs/assets/product/', 'assets/product/'))
     }
-    Assert-ContractRejects -Name 'readme-remote-markdown-image' -ExpectedError 'README must use exactly the nine approved' -Mutate {
+    Assert-ContractRejects -Name 'readme-remote-markdown-image' -ExpectedError 'README must use exactly the approved' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'README.md'
         Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path) + "`n![tracking](https://tracker.invalid/pixel.png)")
+    }
+    Assert-ContractRejects -Name 'readme-wrong-full-size-screenshot' -ExpectedError 'README must pair each approved preview' -Mutate {
+        param($fixtureRoot)
+        $path = Join-Path $fixtureRoot 'README.md'
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -Encoding UTF8 -LiteralPath $path).Replace('](docs/assets/product/lantern-snipping-tool.webp)', '](docs/assets/product/lantern-hdr-assistant.webp)'))
+    }
+    Assert-ContractRejects -Name 'readme-obsolete-illustration-language' -ExpectedError 'README must not retain the superseded' -Mutate {
+        param($fixtureRoot)
+        $path = Join-Path $fixtureRoot 'README.md'
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -Encoding UTF8 -LiteralPath $path) + "`nSame-source processing illustration.")
     }
 } finally {
     if (Test-Path -LiteralPath $temporaryRoot) {

@@ -358,14 +358,14 @@ foreach ($forbidden in $forbiddenSitePatterns) {
 }
 $expectedReadmeImages = @('docs/favicon.svg', 'docs/assets/store-badge-en.svg', 'docs/assets/store-badge-zh.svg')
 foreach ($language in @('en', 'zh')) {
-    $expectedReadmeImages += "docs/assets/product/hdr-comparison-$language.png"
+    $expectedReadmeImages += 'docs/assets/product/lantern-snipping-tool-preview.webp', 'docs/assets/product/lantern-hdr-assistant-preview.webp'
     foreach ($theme in @('dark', 'light')) { $expectedReadmeImages += "docs/assets/product/settings-$theme-$language.png" }
     $badgeLink = '<a href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-' + $language + '"><img src="docs/assets/store-badge-' + $language + '.svg"'
     if (-not $readme.Contains($badgeLink)) { throw "README must retain the confirmed $language product badge and campaign." }
 }
 $actualReadmeImages = @(Get-AttributeValues $readme @('src'))
 foreach ($image in [regex]::Matches($readme, '!\[[^\]]*\]\((?<url>[^)\s]+)')) { $actualReadmeImages += $image.Groups['url'].Value }
-if (@(Compare-Object ($expectedReadmeImages | Sort-Object) ($actualReadmeImages | Sort-Object) -CaseSensitive).Count -ne 0) { throw 'README must use exactly the nine approved repository-relative image paths.' }
+if (@(Compare-Object ($expectedReadmeImages | Sort-Object) ($actualReadmeImages | Sort-Object) -CaseSensitive).Count -ne 0) { throw 'README must use exactly the approved repository-relative image paths.' }
 foreach ($image in $actualReadmeImages) { Assert-LocalDependency -Value $image -BaseDirectory $repositoryRoot -PublicRoot $repositoryRoot }
 foreach ($image in [regex]::Matches($readme, '!\[[^\]]*\]\((?<url>[^)\s]+)')) {
     Assert-LocalDependency -Value $image.Groups['url'].Value -BaseDirectory $repositoryRoot -PublicRoot $repositoryRoot
@@ -373,7 +373,16 @@ foreach ($image in [regex]::Matches($readme, '!\[[^\]]*\]\((?<url>[^)\s]+)')) {
 foreach ($url in [regex]::Matches($readme, 'https://apps\.microsoft\.com/[^\s"<>\)]+')) {
     if ($url.Value -cnotin @('https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-en', 'https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-zh')) { throw 'README Store links must retain the confirmed standalone product and bilingual campaigns.' }
 }
-if ($readme -notmatch 'https://yinjunonly.github.io/hdr-screenshot-assistant/zh-cn.html' -or $readme -notmatch 'One-time purchase \u00b7 No trial' -or $readme -notmatch '\u4e00\u6b21\u6027\u4ed8\u8d39 \u00b7 \u65e0\u8bd5\u7528' -or $readme -notmatch 'not a live desktop capture comparison' -or $readme -notmatch '\u5e76\u975e\u684c\u9762\u622a\u56fe\u5b9e\u6d4b\u5bf9\u6bd4') { throw 'README must retain localized entry, purchase and demonstration boundaries.' }
+if ($readme -notmatch 'https://yinjunonly.github.io/hdr-screenshot-assistant/zh-cn.html' -or $readme -notmatch 'One-time purchase \u00b7 No trial' -or $readme -notmatch '\u4e00\u6b21\u6027\u4ed8\u8d39 \u00b7 \u65e0\u8bd5\u7528') { throw 'README must retain localized entry and purchase boundaries.' }
+if ($readme -match '(?i)hdr-comparison-|processing illustration|not a live desktop capture comparison|\u540c\u6e90\u5904\u7406\u793a\u610f|\u5e76\u975e\u684c\u9762\u622a\u56fe\u5b9e\u6d4b\u5bf9\u6bd4') { throw 'README must not retain the superseded processing illustration.' }
+foreach ($section in @([regex]::Split($readme, '(?m)^## (?:English|\u4e2d\u6587)\r?$') | Select-Object -Skip 1)) {
+    foreach ($tool in @('snipping-tool', 'hdr-assistant')) {
+        $preview = "docs/assets/product/lantern-$tool-preview.webp"
+        $full = "docs/assets/product/lantern-$tool.webp"
+        if ($section -notmatch ('\[!\[[^\]]+\]\(' + [regex]::Escape($preview) + '\)\]\(' + [regex]::Escape($full) + '\)') -or $section -notmatch ('\[(?:Open full-size screenshot|\u67e5\u770b\u539f\u5c3a\u5bf8\u622a\u56fe)\]\(' + [regex]::Escape($full) + '\)')) { throw 'README must pair each approved preview with its own full-size screenshot in both languages.' }
+        Assert-LocalDependency -Value $full -BaseDirectory $repositoryRoot -PublicRoot $repositoryRoot
+    }
+}
 
 if($listing -notmatch 'minimum nonzero regular paid price in each eligible market'){throw 'Approved minimum paid market policy missing.'}
 if($listing -match 'US\$0.99-equivalent|CNY ¥7|30-day China-only 50%'){throw 'Obsolete price/promotion policy must not ship.'}

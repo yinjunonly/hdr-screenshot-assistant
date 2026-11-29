@@ -14,9 +14,12 @@ One-time purchase · No trial.
 
 [Available on Microsoft Store](https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-en) · [Website](https://yinjunonly.github.io/hdr-screenshot-assistant/) · [Support / issues](https://github.com/yinjunonly/hdr-screenshot-assistant/issues)
 
-[![Same-source HDR-to-SDR processing illustration](docs/assets/product/hdr-comparison-en.png)](docs/assets/product/hdr-comparison-en.png)
+| Windows Snipping Tool | HDR Screenshot Assistant |
+| --- | --- |
+| [![Lamp-shop scene captured with Windows Snipping Tool](docs/assets/product/lantern-snipping-tool-preview.webp)](docs/assets/product/lantern-snipping-tool.webp) | [![The same lamp-shop scene captured with HDR Screenshot Assistant](docs/assets/product/lantern-hdr-assistant-preview.webp)](docs/assets/product/lantern-hdr-assistant.webp) |
+| [Open full-size screenshot](docs/assets/product/lantern-snipping-tool.webp) | [Open full-size screenshot](docs/assets/product/lantern-hdr-assistant.webp) |
 
-Same-source processing illustration, not a live desktop capture comparison. Output is tone-mapped SDR; results vary with content and HDR setup. Click the image for full size.
+The same HDR scene captured with two screenshot tools. Output is tone-mapped SDR; results vary with content and HDR setup.
 
 ### Quick start
 
@@ -86,9 +89,12 @@ Source is [MIT](LICENSE), retaining upstream contributors' copyright. Adapted Fl
 
 [Microsoft Store（已上架）](https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-zh) · [产品网站](https://yinjunonly.github.io/hdr-screenshot-assistant/zh-cn.html) · [问题反馈](https://github.com/yinjunonly/hdr-screenshot-assistant/issues)
 
-[![同源 HDR 转 SDR 处理示意](docs/assets/product/hdr-comparison-zh.png)](docs/assets/product/hdr-comparison-zh.png)
+| Windows 截图工具 | HDR 截图助手 |
+| --- | --- |
+| [![Windows 截图工具截取的灯具店画面](docs/assets/product/lantern-snipping-tool-preview.webp)](docs/assets/product/lantern-snipping-tool.webp) | [![HDR 截图助手截取的同一灯具店画面](docs/assets/product/lantern-hdr-assistant-preview.webp)](docs/assets/product/lantern-hdr-assistant.webp) |
+| [查看原尺寸截图](docs/assets/product/lantern-snipping-tool.webp) | [查看原尺寸截图](docs/assets/product/lantern-hdr-assistant.webp) |
 
-同源处理示意，并非桌面截图实测对比。输出为色调映射后的 SDR，实际效果随内容与 HDR 设置而异。点击图片可查看原图。
+同一 HDR 画面，两种截图工具。输出为色调映射后的 SDR，实际效果随内容与 HDR 设置而异。
 
 ### 快速开始
 
