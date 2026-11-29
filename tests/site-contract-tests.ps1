@@ -277,8 +277,14 @@ if (@($locations | Where-Object { $_ -ceq 'https://yinjunonly.github.io/hdr-scre
 foreach ($language in @('en', 'zh')) {
     $pageName = if ($language -eq 'en') { 'index.html' } else { 'zh-cn.html' }
     $content = $htmlByName[$pageName]
-    $image = "assets/product/hdr-comparison-$language.png"
-    if (@(Get-AttributeValues $content @('src')) -cnotcontains $image -or $content -notmatch ('href="' + [regex]::Escape($image) + '"')) { throw "Landing page must show and link its approved comparison: $pageName" }
+    foreach ($image in @('assets/product/lantern-snipping-tool.webp', 'assets/product/lantern-hdr-assistant.webp')) {
+        $imagePattern = [regex]::Escape($image)
+        $preview = $image.Replace('.webp', '-preview.webp')
+        $previewPattern = [regex]::Escape($preview)
+        $linkedImages = @([regex]::Matches($content, '(?is)<a\b[^>]*href="' + $imagePattern + '"[^>]*>(?:(?!</?a\b).)*<img\b[^>]*src="' + $previewPattern + '"[^>]*>(?:(?!</?a\b).)*</a>'))
+        if (@(Get-AttributeValues $content @('src') | Where-Object { $_ -ceq $preview }).Count -ne 1 -or $linkedImages.Count -ne 1) { throw "Landing page must show and link each approved actual capture separately: $pageName" }
+    }
+    if ($content -match 'assets/product/hdr-comparison-') { throw "Landing page must not show the superseded processing illustration: $pageName" }
     foreach ($theme in @('dark','light')) {
         if (@(Get-AttributeValues $content @('src')) -cnotcontains "assets/product/settings-$theme-$language.png") { throw "Landing page must retain settings screenshots: $pageName" }
     }
@@ -291,12 +297,43 @@ foreach ($language in @('en', 'zh')) {
     if ($content -notmatch 'href="styles\.css"' -or $content -notmatch 'hreflang="zh-CN"' -or $content -notmatch 'hreflang="en"') { throw "Landing page must retain local styling and language links: $pageName" }
 }
 $chinese = $htmlByName['zh-cn.html']
-if ($chinese -notmatch '<html lang="zh-CN">' -or $chinese -notmatch 'rel="canonical" href="https://yinjunonly\.github\.io/hdr-screenshot-assistant/zh-cn\.html"' -or $chinese -notmatch '\u540c\u6e90' -or $chinese -notmatch '\u975e\u684c\u9762 HDR \u5b9e\u6d4b' -or $chinese -notmatch 'SDR PNG' -or $chinese -notmatch '\u4e00\u6b21\u6027\u8d2d\u4e70' -or $chinese -notmatch '\u65e0\u8bd5\u7528' -or $chinese -notmatch 'Windows HDR Calibration' -or $chinese -notmatch '\u4e3b\u663e\u793a\u5668\u540e\u8bf7\u91cd\u542f') { throw 'Chinese landing page must retain locale, canonical, demonstration, purchase and output boundaries.' }
-if ($homepageContent -notmatch 'Processing demonstration, not a desktop capture' -or $homepageContent -notmatch 'SDR output; results vary') { throw 'English landing page must retain the demonstration and SDR boundaries.' }
+if ($chinese -notmatch '<html lang="zh-CN">' -or $chinese -notmatch 'rel="canonical" href="https://yinjunonly\.github\.io/hdr-screenshot-assistant/zh-cn\.html"' -or $chinese -notmatch 'SDR PNG' -or $chinese -notmatch 'Windows HDR Calibration' -or $chinese -notmatch '\u4e3b\u663e\u793a\u5668\u540e\u8bf7\u91cd\u542f') { throw 'Chinese landing page must retain locale, canonical, demonstration, purchase and output boundaries.' }
+foreach ($pageName in @('index.html', 'zh-cn.html')) {
+    $note = [regex]::Match($htmlByName[$pageName], '(?is)<figcaption\b[^>]*class="comparison-note"[^>]*>(?<text>.*?)</figcaption>').Groups['text'].Value
+    $patterns = if ($pageName -eq 'index.html') { @('capture|screenshot', 'same HDR scene', 'two .*tools') } else { @('\u622a\u56fe|\u622a\u5c4f', '\u540c\u4e00 HDR \u753b\u9762', '\u4e24\u79cd.*\u5de5\u5177') }
+    foreach ($pattern in $patterns) { if ($note -notmatch $pattern) { throw "Landing page comparison note must retain same-scene capture attribution: $pageName" } }
+    $comparison = [regex]::Match($htmlByName[$pageName], '(?is)<figure\b[^>]*id="comparison"[^>]*>.*?</figure>').Value
+    if ($comparison -notmatch 'Snipping Tool|Windows \u622a\u56fe\u5de5\u5177' -or $comparison -notmatch 'HDR Screenshot Assistant|HDR \u622a\u56fe\u52a9\u624b') { throw "Landing page comparison must identify both capture tools: $pageName" }
+    $outputPatterns = if ($pageName -eq 'index.html') { @('SDR PNG', 'results (?:vary|depend)', 'settings', 'calibration') } else { @('SDR PNG', '\u6548\u679c\u53d6\u51b3|\u6548\u679c\u4f1a\u968f', '\u8bbe\u7f6e', '\u6821\u51c6') }
+    foreach ($pattern in $outputPatterns) { if ($htmlByName[$pageName] -notmatch $pattern) { throw "Landing page must retain SDR and variable-result limitations: $pageName" } }
+    $purchaseSummary = if ($pageName -eq 'index.html') { '[^<]*\btrial\b[^<]*' } else { '[^<]*\u8bd5\u7528[^<]*' }
+    $purchaseFaqs = @([regex]::Matches($htmlByName[$pageName], '(?is)<details\b[^>]*>\s*<summary\b[^>]*>' + $purchaseSummary + '</summary>\s*<p\b[^>]*>(?<answer>.*?)</p>\s*</details>'))
+    if ($purchaseFaqs.Count -ne 1) { throw "Landing page must retain one purchase FAQ: $pageName" }
+    $answer = $purchaseFaqs[0].Groups['answer'].Value -replace '<[^>]+>', ' '
+    $purchasePatterns = if ($pageName -eq 'index.html') { @('one-time purchase', 'no trial') } else { @('\u4e00\u6b21\u6027(?:\u4ed8\u8d39)?\u8d2d\u4e70', '\u65e0\u8bd5\u7528|\u4e0d\u63d0\u4f9b\u8bd5\u7528') }
+    foreach ($pattern in $purchasePatterns) { if ($answer -notmatch $pattern) { throw "Purchase FAQ answer must disclose one-time purchase and no trial: $pageName" } }
+    foreach ($link in [regex]::Matches($htmlByName[$pageName], '(?is)<a\b[^>]*class="ghost"[^>]*>.*?</a>')) {
+        if ($link.Value -match '[\u2190-\u21ff\u2794\u27a1]') { throw "Text CTAs must not contain decorative arrows: $pageName" }
+    }
+}
 
 if ($homepageContent -notmatch 'HDR Screenshot Assistant') { throw 'Homepage product name missing.' }
-if ($homepageContent -notmatch '(?is)<h1\b[^>]*>\s*Keep HDR on\.<br><span>Reduce washed-out screenshots\.</span>\s*</h1>') { throw 'Homepage headline must lead with keeping HDR on and clearer screenshots.' }
-if ($homepageContent -notmatch '(?is)<p class="lead">[^<]*primary screen[^<]*copy or save a PNG[^<]*</p>') { throw 'Homepage introduction must describe primary-screen capture and copy/save sharing.' }
+# Copy may change without changing the product contract. Check the accessible
+# headline and capture scope instead of freezing a particular advertising line.
+foreach ($pageName in @('index.html', 'zh-cn.html')) {
+    $content = $htmlByName[$pageName]
+    $headlines = @([regex]::Matches($content, '(?is)<h1\b[^>]*id="headline"[^>]*>(?<text>.*?)</h1>'))
+    if ($headlines.Count -ne 1 -or [regex]::Matches($content, '(?is)<h1\b').Count -ne 1 -or $content -notmatch 'aria-labelledby="headline"') { throw "Landing page must retain one accessible product headline: $pageName" }
+    $headlineText = [System.Net.WebUtility]::HtmlDecode(($headlines[0].Groups['text'].Value -replace '<[^>]+>', ' '))
+    if ($headlineText -notmatch 'HDR' -or $headlineText -notmatch 'Screenshot|screenshots|\u622a\u56fe') { throw "Landing page headline must identify the HDR screenshot purpose: $pageName" }
+    $lead = [regex]::Match($content, '(?is)<p\b[^>]*class="lead"[^>]*>(?<text>.*?)</p>').Groups['text'].Value -replace '<[^>]+>', ' '
+    $scope = if ($pageName -eq 'index.html') { 'primary screen' } else { '\u4e3b\u663e\u793a\u5668|\u4e3b\u5c4f' }
+    $copy = if ($pageName -eq 'index.html') { '\bcopy\b' } else { '\u590d\u5236' }
+    $save = if ($pageName -eq 'index.html') { '\bsave\b' } else { '\u4fdd\u5b58|\u5b58\u6210' }
+    $visibleParagraphs = ([regex]::Matches($content, '(?is)<p\b[^>]*>(?<text>.*?)</p>') | ForEach-Object { $_.Groups['text'].Value -replace '<[^>]+>', ' ' }) -join ' '
+    $share = if ($pageName -eq 'index.html') { '\b(?:copy|paste)\b' } else { '\u590d\u5236|\u7c98\u8d34|\u8d34\u5230' }
+    if ($visibleParagraphs -notmatch $scope -or $visibleParagraphs -notmatch $copy -or $lead -notmatch $share -or $lead -notmatch $save -or $lead -notmatch 'PNG') { throw "Landing page must disclose primary-screen capture and introduce copy/paste or save PNG sharing: $pageName" }
+}
 if ($homepageContent -notmatch 'exact HDR reproduction is not guaranteed' -or $homepageContent -notmatch 'Does it preserve the full HDR image\?</summary><p>No\.' -or $homepageContent -notmatch 'does not replace Windows HDR Calibration') { throw 'Homepage must retain the calibrated output and full-HDR limitations.' }
 if ($homepageContent -notmatch 'in-memory|captured image') { throw 'Homepage must distinguish image tone adjustment from display controls.' }
 if ($homepageContent -notmatch '<link rel="icon" href="favicon\.svg"') { throw 'Homepage must declare the local favicon to avoid a default favicon request.' }
@@ -313,7 +350,6 @@ foreach ($storeLink in $storeLinks) {
     if ($storeLink.Value -notmatch 'href="https://apps\.microsoft\.com/detail/9N9ZRJ2FKKS9\?cid=hsa-page-en"' -or $storeLink.Value -notmatch '<img\b[^>]*src="assets/store-badge-en\.svg"' -or $storeLink.Value -notmatch 'aria-label="Get HDR Screenshot Assistant from Microsoft Store"') { throw 'Store actions must use the confirmed product URL, campaign, local badge and accessible name.' }
 }
 if($homepageContent -match '(?i)awaiting availability|waiting for (?:availability|release)|product is reserved|in certification|under review|certification and public availability are still being prepared'){throw 'Homepage must not describe the published app as awaiting release, reserved or in certification.'}
-if($homepageContent -notmatch 'Available now' -or $homepageContent -notmatch 'One-time purchase' -or $homepageContent -notmatch 'No trial'){throw 'Published Store actions must retain available, one-time purchase and no-trial facts.'}
 
 $readme = Get-Content -Raw -Encoding UTF8 -LiteralPath $readmePath
 if ($readme -match '(?i)awaiting availability|waiting for (?:availability|release)|product is reserved|in certification|under review') { throw 'README must not describe the published app as awaiting release, reserved or in certification.' }

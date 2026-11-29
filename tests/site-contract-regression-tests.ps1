@@ -67,7 +67,19 @@ function Assert-ContractRejects {
 try {
     $publicFiles=@(& (Join-Path $repositoryRoot 'store\public-source-files.ps1'))
     if(@($publicFiles | Where-Object {$_.Path -ceq 'docs/.nojekyll'}).Count -ne 1){throw 'Static Pages marker must be in the explicit public allowlist.'}
+    foreach ($asset in @('lantern-snipping-tool.webp', 'lantern-hdr-assistant.webp', 'lantern-snipping-tool-preview.webp', 'lantern-hdr-assistant-preview.webp')) {
+        if (@($publicFiles | Where-Object { $_.Path -ceq "docs/assets/product/$asset" }).Count -ne 1) { throw "Actual comparison asset must be in the explicit public allowlist: $asset" }
+    }
     & $contractPath -RepositoryRoot $repositoryRoot
+
+    # A neutral rewrite is allowed: the contract protects meaning, not a slogan.
+    $copyFixture = New-MutationFixture -Name 'neutral-headline-rewrite'
+    try {
+        $path = Join-Path $copyFixture 'docs/index.html'
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path) -replace '(?is)(<h1\b[^>]*>).*?(</h1>)', '${1}HDR screenshot helper${2}')
+        & $contractPath -RepositoryRoot $copyFixture
+        Write-Host 'PASS: neutral headline rewrite accepted'
+    } finally { Remove-ValidatedFixture -Path $copyFixture }
 
     Assert-ContractRejects -Name 'missing-static-pages-marker' -ExpectedError 'Required Task 5 material is absent:.*\.nojekyll' -Mutate {
         param($fixtureRoot)
@@ -203,44 +215,78 @@ try {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'docs\index.html'
         $content = Get-Content -Raw -LiteralPath $path
-        $content = $content.Replace('Available now', 'Microsoft Store - awaiting availability')
+        $content = $content -replace '(?is)(<summary>[^<]*\btrial\b[^<]*</summary><p>.*?)(</p>)', '${1} Microsoft Store - awaiting availability${2}'
         Set-FixtureText -Path $path -Text $content
     }
 
-    Assert-ContractRejects -Name 'store-action-missing-available-label' -ExpectedError 'Published Store actions must retain available' -Mutate {
+    Assert-ContractRejects -Name 'purchase-faq-missing-purchase-facts' -ExpectedError 'Purchase FAQ answer must disclose' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'docs\index.html'
-        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path) -replace '(?i)Available now', 'Windows app')
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path) -replace '(?is)(<summary>[^<]*\btrial\b[^<]*</summary><p>).*?(</p>)', '${1}Windows app${2}')
     }
 
     Assert-ContractRejects -Name 'store-note-outdated-reserved-status' -ExpectedError 'must not describe the published app as awaiting release' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'docs\index.html'
-        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Available now', 'The product is reserved'))
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path) -replace '(?is)(<summary>[^<]*\btrial\b[^<]*</summary><p>.*?)(</p>)', '${1} The product is reserved${2}')
     }
 
     Assert-ContractRejects -Name 'store-note-outdated-certification-status' -ExpectedError 'must not describe the published app as awaiting release' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'docs\index.html'
-        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Available now', 'The product is in certification'))
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path) -replace '(?is)(<summary>[^<]*\btrial\b[^<]*</summary><p>.*?)(</p>)', '${1} The product is in certification${2}')
     }
 
-    Assert-ContractRejects -Name 'homepage-outcome-missing-hdr-on' -ExpectedError 'Homepage headline must lead with keeping HDR on' -Mutate {
+    Assert-ContractRejects -Name 'homepage-missing-headline-purpose' -ExpectedError 'Landing page headline must identify the HDR screenshot purpose' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'docs\index.html'
-        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Keep HDR on.<br><span>Reduce washed-out screenshots.</span>', 'Get clearer screenshots.'))
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path) -replace '(?is)(<h1\b[^>]*>).*?(</h1>)', '${1}Get started.${2}')
     }
 
-    Assert-ContractRejects -Name 'homepage-introduction-all-monitor-claim' -ExpectedError 'Homepage introduction must describe primary-screen capture' -Mutate {
+    Assert-ContractRejects -Name 'homepage-missing-primary-screen-scope' -ExpectedError 'Landing page must disclose primary-screen capture' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'docs\index.html'
-        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('Capture a region or your whole primary screen,', 'Capture all monitors,'))
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path) -replace '(?i)primary screen', 'all monitors')
     }
 
     Assert-ContractRejects -Name 'homepage-missing-calibrated-output-boundary' -ExpectedError 'Homepage must retain the calibrated output' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'docs\index.html'
         Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path).Replace('exact HDR reproduction is not guaranteed', 'exact HDR reproduction is guaranteed'))
+    }
+
+    foreach ($pageName in @('index.html', 'zh-cn.html')) {
+        foreach ($fact in @('purchase', 'trial')) {
+            Assert-ContractRejects -Name "purchase-faq-missing-$fact-$pageName" -ExpectedError 'Purchase FAQ answer must disclose' -Mutate {
+                param($fixtureRoot)
+                $path = Join-Path $fixtureRoot "docs/$pageName"
+                $content = Get-Content -Raw -Encoding UTF8 -LiteralPath $path
+                $summary = if ($pageName -eq 'index.html') { '[^<]*\btrial\b[^<]*' } else { '[^<]*\u8bd5\u7528[^<]*' }
+                $pattern = if ($fact -eq 'purchase') {
+                    if ($pageName -eq 'index.html') { 'one-time purchase' } else { '\u4e00\u6b21\u6027(?:\u4ed8\u8d39)?\u8d2d\u4e70' }
+                } else {
+                    if ($pageName -eq 'index.html') { 'no trial' } else { '\u65e0\u8bd5\u7528|\u4e0d\u63d0\u4f9b\u8bd5\u7528' }
+                }
+                $faqPattern = '(?is)(<summary>' + $summary + '</summary><p>)(?<answer>.*?)(</p>)'
+                $changed = [regex]::Replace($content, $faqPattern, [System.Text.RegularExpressions.MatchEvaluator]{ param($match) $match.Groups[1].Value + ($match.Groups['answer'].Value -replace $pattern, 'Not specified') + '</p>' })
+                Set-FixtureText -Path $path -Text $changed
+            }
+        }
+        Assert-ContractRejects -Name "comparison-cta-arrow-$pageName" -ExpectedError 'Text CTAs must not contain decorative arrows' -Mutate {
+            param($fixtureRoot)
+            $path = Join-Path $fixtureRoot "docs/$pageName"
+            Set-FixtureText -Path $path -Text ((Get-Content -Raw -Encoding UTF8 -LiteralPath $path) -replace '(<a class="ghost" href="#comparison">)', ('$1' + [char]0x2197))
+        }
+        Assert-ContractRejects -Name "missing-accessible-headline-$pageName" -ExpectedError 'Landing page must retain one accessible product headline' -Mutate {
+            param($fixtureRoot)
+            $path = Join-Path $fixtureRoot "docs/$pageName"
+            Set-FixtureText -Path $path -Text ((Get-Content -Raw -Encoding UTF8 -LiteralPath $path).Replace('id="headline"', 'id="other-heading"'))
+        }
+        Assert-ContractRejects -Name "missing-comparison-disclosure-$pageName" -ExpectedError 'Landing page comparison note must retain' -Mutate {
+            param($fixtureRoot)
+            $path = Join-Path $fixtureRoot "docs/$pageName"
+            Set-FixtureText -Path $path -Text ((Get-Content -Raw -Encoding UTF8 -LiteralPath $path) -replace '(?is)(<figcaption class="comparison-note">).*?(</figcaption>)', '${1}Comparison${2}')
+        }
     }
 
     Assert-ContractRejects -Name 'missing-local-css' -ExpectedError 'Required local dependency is absent: styles.css' -Mutate {
@@ -299,9 +345,9 @@ try {
     $localizedMutations = @(
         @{ Name='chinese-wrong-campaign'; File='docs/zh-cn.html'; Old='hsa-page-zh'; New='hsa-page-en'; Error='Forbidden remote HTML URL' },
         @{ Name='chinese-wrong-canonical'; File='docs/zh-cn.html'; Old='rel="canonical" href="https://yinjunonly.github.io/hdr-screenshot-assistant/zh-cn.html"'; New='rel="canonical" href="https://yinjunonly.github.io/hdr-screenshot-assistant/"'; Error='Chinese landing page must retain' },
-        @{ Name='chinese-wrong-comparison'; File='docs/zh-cn.html'; Old='assets/product/hdr-comparison-zh.png'; New='assets/product/hdr-comparison-en.png'; Error='Landing page must show and link' },
+        @{ Name='chinese-wrong-comparison'; File='docs/zh-cn.html'; Old='assets/product/lantern-snipping-tool.webp'; New='assets/product/lantern-hdr-assistant.webp'; Error='Landing page must show and link' },
         @{ Name='chinese-missing-demo-boundary'; File='docs/zh-cn.html'; Old='SDR PNG'; New='HDR PNG'; Error='Chinese landing page must retain' },
-        @{ Name='english-missing-demo-boundary'; File='docs/index.html'; Old='Processing demonstration, not a desktop capture'; New='Desktop capture'; Error='English landing page must retain' },
+        @{ Name='english-missing-capture-boundary'; File='docs/index.html'; Old='same HDR scene'; New='different scenes'; Error='Landing page comparison note must retain' },
         @{ Name='sitemap-missing-chinese'; File='docs/sitemap.xml'; Old='https://yinjunonly.github.io/hdr-screenshot-assistant/zh-cn.html'; New='https://yinjunonly.github.io/hdr-screenshot-assistant/support.html'; Error='Sitemap must include' },
         @{ Name='readme-wrong-chinese-entry'; File='README.md'; Old='https://yinjunonly.github.io/hdr-screenshot-assistant/zh-cn.html'; New='https://yinjunonly.github.io/hdr-screenshot-assistant/'; Error='README must retain localized entry' }
     )
@@ -312,10 +358,17 @@ try {
             Set-FixtureText -Path $path -Text ((Get-Content -Raw -Encoding UTF8 -LiteralPath $path).Replace($mutationCase.Old, $mutationCase.New))
         }
     }
-    foreach ($language in @('en','zh')) {
-        Assert-ContractRejects -Name "missing-comparison-$language" -ExpectedError 'Required local dependency is absent or case-mismatched' -Mutate {
+    foreach ($asset in @('lantern-snipping-tool.webp', 'lantern-hdr-assistant.webp', 'lantern-snipping-tool-preview.webp', 'lantern-hdr-assistant-preview.webp')) {
+        Assert-ContractRejects -Name "missing-comparison-$asset" -ExpectedError 'Required local dependency is absent or case-mismatched' -Mutate {
             param($fixtureRoot)
-            Remove-Item -LiteralPath (Join-Path $fixtureRoot "docs/assets/product/hdr-comparison-$language.png") -Force
+            Remove-Item -LiteralPath (Join-Path $fixtureRoot "docs/assets/product/$asset") -Force
+        }
+    }
+    foreach ($pageName in @('index.html', 'zh-cn.html')) {
+        Assert-ContractRejects -Name "missing-separate-image-link-$pageName" -ExpectedError 'Landing page must show and link each approved actual capture separately' -Mutate {
+            param($fixtureRoot)
+            $path = Join-Path $fixtureRoot "docs/$pageName"
+            Set-FixtureText -Path $path -Text ((Get-Content -Raw -Encoding UTF8 -LiteralPath $path).Replace('href="assets/product/lantern-snipping-tool.webp"', 'href="assets/product/lantern-hdr-assistant.webp"'))
         }
     }
 

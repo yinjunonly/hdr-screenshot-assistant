@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101417">
-  <meta name="description" content="保持 Windows HDR 开启，减少截图发白、过曝。HDR Screenshot Assistant 支持区域和主屏截图、本地标注、复制到剪贴板与保存 SDR PNG。">
+  <meta name="theme-color" content="#faf8f3">
+  <meta name="description" content="开着 HDR 截图发白？HDR Screenshot Assistant 可在 Windows HDR 开启时截取区域或主屏，标注后复制图片或保存为 SDR PNG，方便分享。">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://yinjunonly.github.io/hdr-screenshot-assistant/zh-cn.html">
   <link rel="alternate" hreflang="en" href="https://yinjunonly.github.io/hdr-screenshot-assistant/">
@@ -17,45 +17,48 @@
   <a class="skip-link" href="#main">跳到正文</a>
   <header class="nav">
     <a class="brand" href="#" aria-label="HDR Screenshot Assistant 首页"><img src="favicon.svg" width="36" height="36" alt=""><span>HDR Screenshot Assistant</span></a>
-    <nav class="links" aria-label="主导航"><a href="#comparison">效果示意</a><a href="#screenshots">应用界面</a><a href="#faq">常见问题</a><a href="support.html">支持（英文）</a><a href="index.html" lang="en" hreflang="en">English</a></nav>
+    <nav class="links" aria-label="主导航"><a href="#comparison">截图对比</a><a href="#screenshots">应用界面</a><a href="#faq">常见问题</a><a href="support.html">支持（英文）</a><a href="index.html" lang="en" hreflang="en">English</a></nav>
   </header>
   <main id="main">
     <section class="hero" aria-labelledby="headline">
       <div class="hero-inner wrap">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Windows 原生截图工具</p>
-          <h1 id="headline">HDR 不用关。<br>截图少些发白。</h1>
-          <p class="lead">保持 Windows HDR 开启，减少截图发白、过曝。截取区域或整个主屏，在本地标注后复制或保存，让图片更方便分享。</p>
-          <div class="actions"><a class="store-badge" data-cid="hsa-page-zh" href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=hsa-page-zh" aria-label="从 Microsoft Store 获取 HDR Screenshot Assistant"><img src="assets/store-badge-zh.svg" width="212" height="64" alt="从 Microsoft 获取"></a><a class="ghost" href="#comparison">查看效果示意 <span aria-hidden="true">↓</span></a></div>
-          <p class="purchase-note">现已上架 · 一次性购买 · 无试用</p>
+          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> 适用于 Windows HDR 的截图工具</p>
+          <h1 id="headline">开着 HDR，<br>截图发白怎么办？</h1>
+          <p class="lead">不用关 HDR。选好截图区域，助手会自动处理过亮的部分。截好的图可以贴到聊天窗口，也可以存成 PNG。</p>
+          <div class="actions"><a class="store-badge" data-cid="hsa-page-zh" href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=hsa-page-zh" aria-label="从 Microsoft Store 获取 HDR Screenshot Assistant"><img src="assets/store-badge-zh.svg" width="212" height="64" alt="从 Microsoft 获取"></a><a class="ghost" href="#comparison">截图对比</a></div>
           <p class="compatibility">Windows 10 2004 或更新版本 / Windows 11 · x64</p>
         </div>
         <figure id="comparison" class="hero-comparison">
-          <a class="comparison-link" href="assets/product/hdr-comparison-zh.png" aria-label="查看完整 HDR 截图处理对比示意图">
-            <div class="comparison-grid">
-              <div class="comparison-card"><span class="comparison-label">未做高光映射的 SDR 转换</span><span class="comparison-scene comparison-before"><img src="assets/product/hdr-comparison-zh.png" width="1920" height="1080" alt="同一 HDR 城市场景未经高光映射转换为 SDR 的示意"></span></div>
-              <div class="comparison-card"><span class="comparison-label">HDR 截图助手处理结果</span><span class="comparison-scene comparison-after"><img src="assets/product/hdr-comparison-zh.png" width="1920" height="1080" alt="同一 HDR 城市场景经过 HDR 截图助手处理的示意"></span></div>
-            </div>
-            <span class="comparison-zoom">查看完整对比图 <span aria-hidden="true">↗</span></span>
-          </a>
-          <figcaption class="comparison-note">同源 HDR 素材处理示意，非桌面 HDR 实测。输出为 SDR，效果因内容与设置而异。上方仅展示场景区域，点击可查看完整原图。</figcaption>
+          <div class="comparison-grid">
+            <a class="comparison-link comparison-card" href="assets/product/lantern-snipping-tool.webp">
+              <span class="comparison-label">Windows 截图工具</span>
+              <span class="comparison-scene"><img src="assets/product/lantern-snipping-tool-preview.webp" width="1100" height="619" alt="Windows 截图工具截取的灯具店画面"></span>
+              <span class="comparison-zoom">查看原尺寸截图 <span aria-hidden="true">↗</span></span>
+            </a>
+            <a class="comparison-link comparison-card" href="assets/product/lantern-hdr-assistant.webp">
+              <span class="comparison-label">HDR 截图助手</span>
+              <span class="comparison-scene"><img src="assets/product/lantern-hdr-assistant-preview.webp" width="1100" height="618" alt="HDR 截图助手截取的同一灯具店画面"></span>
+              <span class="comparison-zoom">查看原尺寸截图 <span aria-hidden="true">↗</span></span>
+            </a>
+          </div>
+          <figcaption class="comparison-note">同一 HDR 画面，两种截图工具。</figcaption>
         </figure>
       </div>
       <div class="hero-foot wrap" aria-label="功能概览"><span><span class="check" aria-hidden="true">✓</span> 区域与主屏截图</span><span><span class="check" aria-hidden="true">✓</span> 标注与像素马赛克</span><span><span class="check" aria-hidden="true">✓</span> 本地处理 · 无需账号</span></div>
     </section>
     <section id="screenshots" class="screenshots" aria-labelledby="screenshots-heading">
       <div class="wrap">
-        <div class="section-heading split-heading"><div><p class="eyebrow">熟悉的 Windows 界面</p><h2 id="screenshots-heading">截图设置。<br>深浅随你。</h2></div><p>在原生设置窗口中选择截图操作、全局快捷键与偏好设置。应用常驻托盘，需要时随时打开。</p></div>
+        <div class="section-heading split-heading"><div><p class="eyebrow">应用设置</p><h2 id="screenshots-heading">截图快捷键<br>在哪儿改？</h2></div><p>从系统托盘打开设置，可以改截图快捷键、选择是否自动复制到剪贴板。</p></div>
         <div class="screenshot-grid">
-          <figure class="screenshot-figure dark-figure"><figcaption><span>深色设置</span><span class="caption-detail">HDR Screenshot Assistant</span></figcaption><div class="screenshot-stage"><img src="assets/product/settings-dark-zh.png" width="564" height="724" loading="lazy" alt="HDR 截图助手的简体中文深色设置窗口"></div></figure>
-          <figure class="screenshot-figure light-figure"><figcaption><span>浅色设置</span><span class="caption-detail">HDR Screenshot Assistant</span></figcaption><div class="screenshot-stage"><img src="assets/product/settings-light-zh.png" width="564" height="724" loading="lazy" alt="HDR 截图助手的简体中文浅色设置窗口"></div></figure>
+          <figure class="screenshot-figure dark-figure"><figcaption><span>深色界面</span><span class="caption-detail">HDR Screenshot Assistant</span></figcaption><div class="screenshot-stage"><img src="assets/product/settings-dark-zh.png" width="564" height="724" loading="lazy" alt="HDR 截图助手的简体中文深色设置窗口"></div></figure>
+          <figure class="screenshot-figure light-figure"><figcaption><span>浅色界面</span><span class="caption-detail">HDR Screenshot Assistant</span></figcaption><div class="screenshot-stage"><img src="assets/product/settings-light-zh.png" width="564" height="724" loading="lazy" alt="HDR 截图助手的简体中文浅色设置窗口"></div></figure>
         </div>
-        <p class="image-note">以上是实际设置窗口，不是截图编辑器。图像色调只调整截得的图片，不改变显示器或 Windows 的亮度。</p>
       </div>
     </section>
     <section id="how-it-works" class="workflow" aria-labelledby="workflow-heading">
       <div class="wrap">
-        <div class="section-heading"><p class="eyebrow">从截图到分享</p><h2 id="workflow-heading">截取。标注。<br>分享 PNG。</h2></div>
+        <div class="section-heading"><p class="eyebrow">使用方法</p><h2 id="workflow-heading">截好图后，<br>可以直接复制或保存。</h2></div>
         <ol class="steps">
           <li><span class="step-number" aria-hidden="true">01</span><h3>截取需要的内容</h3><p>选择区域，或截取整个主屏。使用应用按钮或自定义全局快捷键，无需先关闭 HDR。</p><p class="shortcut"><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>S</kbd><span>默认区域截图快捷键</span></p></li>
           <li><span class="step-number" aria-hidden="true">02</span><h3>按需补充标注</h3><p>在编辑器中添加标注、用像素马赛克遮挡敏感信息，或调整图片色调。支持撤销与重做。</p><p class="step-note">区域截图后进入编辑器。<br>全屏截图可选择是否编辑。</p></li>
@@ -65,18 +68,18 @@
     </section>
     <section id="faq" class="faq-section" aria-labelledby="faq-heading">
       <div class="wrap faq-layout">
-        <div class="section-heading"><p class="eyebrow">使用前了解一下</p><h2 id="faq-heading">截图助手，<br>功能有边界。</h2><p>专注于日常截图分享，不是显示器控制工具，也不是完整 HDR 图像存档工具。</p><a class="text-link" href="support.html">查看支持页面（英文） <span aria-hidden="true">↗</span></a></div>
+        <div class="section-heading"><p class="eyebrow">常见问题</p><h2 id="faq-heading">购买前，<br>先了解这些。</h2><p>应用保存的是方便分享的 SDR 截图，不调整显示器，也不保留完整 HDR 图像。</p><a class="text-link" href="support.html">查看支持页面（英文） <span aria-hidden="true">↗</span></a></div>
         <div class="faq-list">
           <details open><summary>能保留完整 HDR 图像吗？</summary><p>不能。应用输出经过色调映射的 SDR PNG，适合日常分享。效果取决于设备的 HDR 设置与校准，不保证精确还原 HDR，也不能代替 Windows HDR Calibration。</p></details>
           <details><summary>会改变显示器亮度吗？</summary><p>不会。图像色调只改变截图中的像素，不调整显示器亮度、Windows HDR 设置或 Windows SDR 亮度。</p></details>
-          <details><summary>多显示器使用有什么限制？</summary><p>全屏截图针对主显示器。更改主显示器后请重启应用；正在运行的截图辅助进程不会动态切换到新的主显示器。</p></details>
-          <details><summary>截图会上传吗？</summary><p>应用不使用账号、遥测、云端图像存储或网络图片上传。截图与编辑产生的临时 BMP 文件保留在本地。复制的图片会进入 Windows 剪贴板；剪贴板历史、同步及其他应用的行为不受本应用控制。<a href="privacy.html">阅读隐私政策（英文）。</a></p></details>
+          <details><summary>多显示器使用有什么限制？</summary><p>全屏截图只截取主显示器。更改主显示器后请重启应用，以便截取新的主屏。</p></details>
+          <details><summary>截图会上传吗？</summary><p>应用无需账号，不收集遥测，也不上传图片。截图和编辑时的临时文件都留在本机。复制的图片会进入 Windows 剪贴板，可能被剪贴板历史记录、同步功能或其他应用读取。<a href="privacy.html">阅读隐私政策（英文）。</a></p></details>
           <details><summary>支持哪些系统和语言？</summary><p>支持 Windows 10 2004（内部版本 19041）及更新版本，包括 Windows 11，限 x64。界面支持英语、简体中文、繁体中文、德语、日语、韩语和俄语；自动模式跟随 Windows。</p></details>
-          <details><summary>是订阅吗？可以试用吗？</summary><p>不是订阅。Microsoft Store 版本为一次性付费购买，现已上架，不提供试用。</p></details>
+          <details><summary>是订阅吗？可以试用吗？</summary><p>不是订阅。Microsoft Store 版本为一次性购买，不提供试用。</p></details>
         </div>
       </div>
     </section>
-    <section class="closing" aria-labelledby="closing-heading"><div class="wrap closing-inner"><div><p class="eyebrow">为日常分享而做</p><h2 id="closing-heading">保持 HDR 开启。<br>随手截下来。</h2><p>适用于 Windows 10 2004+ 和 Windows 11，x64。</p></div><div class="closing-action"><a class="store-badge" data-cid="hsa-page-zh" href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=hsa-page-zh" aria-label="从 Microsoft Store 获取 HDR Screenshot Assistant"><img src="assets/store-badge-zh.svg" width="212" height="64" loading="lazy" alt="从 Microsoft 获取"></a><p>一次性购买 · 无试用</p></div></div></section>
+    <section class="closing" aria-labelledby="closing-heading"><div class="wrap closing-inner"><div><p class="eyebrow">下载 Windows 应用</p><h2 id="closing-heading">可在 Microsoft Store<br>购买并安装。</h2><p>适用于 Windows 10 2004 及更新版本和 Windows 11，限 x64。</p></div><div class="closing-action"><a class="store-badge" data-cid="hsa-page-zh" href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=hsa-page-zh" aria-label="从 Microsoft Store 获取 HDR Screenshot Assistant"><img src="assets/store-badge-zh.svg" width="212" height="64" loading="lazy" alt="从 Microsoft 获取"></a></div></div></section>
   </main>
   <footer class="footer"><div class="wrap footer-inner"><span>© 2026 HDR Screenshot Assistant</span><nav aria-label="页脚"><a href="index.html" lang="en" hreflang="en">English</a><a href="privacy.html">隐私政策（英文）</a><a href="support.html">支持（英文）</a><a href="https://github.com/yinjunonly/hdr-screenshot-assistant">GitHub</a><a href="THIRD_PARTY_NOTICES.md">图标声明（英文）</a></nav></div></footer>
 </body>
