@@ -9,6 +9,7 @@ using namespace native_capture;
 int main() {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     Options options = ParseOptions();
+    if (!options.valid) return 8;
     std::printf("HDR Screenshot Capture\n");
     std::printf("Tone map: HDR-first, SDR white %.2f, float SDR encoded gain 0.906332, HDR max-channel shoulder with C1 join 1.00-1.10; BGRA SDR preserved\n",
                 options.sdrWhite);

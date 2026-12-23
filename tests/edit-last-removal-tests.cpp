@@ -77,8 +77,6 @@ static BOOL SafeEndPaint(HWND,const PAINTSTRUCT*) { return TRUE; }
 #undef BeginPaint
 #undef EndPaint
 
-UINT32 ReadCaptureSdrWhiteLevel() { std::abort(); }
-std::wstring SdrWhiteArgumentFromLevel(UINT32) { std::abort(); }
 namespace screenshot_app {
 int ResolveUiLanguage(int value) { return value; }
 bool SaveScreenshotSettings(const ScreenshotSettings&) { std::abort(); }
@@ -232,7 +230,7 @@ int main(int argc,char** argv) {
         check(menuIds==std::vector<UINT_PTR>({1001,1002,1006,1003,1005}),"actual tray menu retains capture/startup/settings/exit without history1004");
         const auto input=fixtureDirectory+L"\\fullscreen-current.bmp"; WriteFixture(input);
         auto request=g_regionCaptureRequests.Request();
-        auto result=new CaptureResult{request.generation,true,true,false,false,g_settings,input,L"current-editor-command"};
+        auto result=new CaptureResult{request.generation,true,true,false,false,g_settings,input,L"current-editor-command",L"fixture-display"};
         result->settings.copyToClipboard=false; result->settings.openEditor=false;
         WindowProc(nullptr,kFullscreenCaptureDoneMessage,0,reinterpret_cast<LPARAM>(result));
         check(!notification.empty() && launched.empty(),"accepted current fullscreen remains informational with OpenEditor=false");
@@ -243,7 +241,7 @@ int main(int argc,char** argv) {
         check(g_regionCaptureRequests.Complete(active.generation).action==capture_request::CompletionAction::ShowResult,"notification click and retired commands do not cancel the current capture");
         for(bool copy:{false,true}) for(bool open:{false,true}) {
             request=g_regionCaptureRequests.Request(); launched.clear();
-            result=new CaptureResult{request.generation,true,true,false,false,g_settings,input,L"current-editor-command"};
+            result=new CaptureResult{request.generation,true,true,false,false,g_settings,input,L"current-editor-command",L"fixture-display"};
             result->settings.copyToClipboard=copy; result->settings.openEditor=open;
             WindowProc(nullptr,kFullscreenCaptureDoneMessage,0,reinterpret_cast<LPARAM>(result));
             check(launched==(open?L"current-editor-command":L"") && notification==LocalizedText(ResolveUiLanguage(g_settings.language),copy&&!open?TxtHotkeyCopied:TxtCaptureReady),"actual fullscreen completion preserves current openEditor/copy choices and informational notification");
@@ -251,13 +249,14 @@ int main(int argc,char** argv) {
     } else if(std::strcmp(argv[1],"commands")==0) {
         for(bool fullscreen:{false,true}) for(bool copy:{false,true}) for(bool open:{false,true}) {
             ScreenshotSettings settings; settings.copyToClipboard=copy; settings.openEditor=open; settings.language=7;
-            const auto command=EditorCommand(fullscreen,L"synthetic input.bmp",settings);
+            const auto command=EditorCommand(fullscreen,L"synthetic input.bmp",settings,L"fixture-display");
+            check(command.find(L"--monitor-device \"fixture-display\"")!=std::wstring::npos,"editor command retains selected monitor");
             check(command.find(fullscreen?L"--edit-file":L"--select-file")!=std::wstring::npos && command.find(L"--output")!=std::wstring::npos && command.find(L"--lang 7")!=std::wstring::npos,"current capture preserves editor mode/output/language across copy/editor settings");
             check((command.find(L"--skip-initial-copy")!=std::wstring::npos)==!copy,"current capture preserves copy policy");
             check(command.find(L"--recent-output")==std::wstring::npos,"current capture never requests history-only output");
         }
         editor::EditorOptions options; std::wstring error;
-        check(editor::ParseEditorOptions(&options,&error) && options.imagePath==L"synthetic input.bmp" && options.outputPath==L"synthetic output.png" && options.language==7 && options.skipInitialCopy && !options.selectMode,"actual parser retains current fullscreen edit-file/output/language/copy options");
+        check(editor::ParseEditorOptions(&options,&error) && options.imagePath==L"synthetic input.bmp" && options.outputPath==L"synthetic output.png" && options.language==7 && options.monitorDevice==L"fixture-display" && options.skipInitialCopy && !options.selectMode,"actual parser retains current fullscreen edit-file/output/language/copy options");
     } else if(std::strcmp(argv[1],"region")==0) {
         Gdiplus::GdiplusStartupInput startup; ULONG_PTR token=0;
         if(Gdiplus::GdiplusStartup(&token,&startup,nullptr)!=Gdiplus::Ok) return 3;

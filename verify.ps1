@@ -98,6 +98,18 @@ if (-not $nativeWorkflowPassed) {
     throw 'Native workflow test failed.'
 }
 
+& (Join-Path $repositoryRoot 'bin\monitor-backend-pipeline.exe')
+$monitorbackendpipelinePassed = $?
+if (-not $monitorbackendpipelinePassed) {
+    throw 'monitor-backend-pipeline failed.'
+}
+
+& (Join-Path $repositoryRoot 'bin\monitor-backend-target.exe')
+$monitorbackendtargetPassed = $?
+if (-not $monitorbackendtargetPassed) {
+    throw 'monitor-backend-target failed.'
+}
+
 & (Join-Path $repositoryRoot 'bin\runtime-cancellation-tests.exe')
 $runtimeCancellationPassed = $?
 if (-not $runtimeCancellationPassed) {

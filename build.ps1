@@ -43,6 +43,15 @@ if ($toolDir -and ($env:PATH -notlike "*$toolDir*")) {
 New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
 
 if ($Tests) {
+    foreach ($fixture in @(
+        @{Name='monitor-backend-pipeline'; Sources=@('tests\monitor_backend_pipeline.cpp','native_capture\capture_pipeline.cpp')},
+        @{Name='monitor-backend-target'; Sources=@('tests\monitor_backend_target.cpp','native_capture\monitor_target.cpp')}
+    )) {
+        Invoke-NativeBuild -Sources @($fixture.Sources | ForEach-Object {Join-Path $repositoryRoot $_}) -Output (Join-Path $outputRoot ($fixture.Name+'.exe')) -Arguments @(
+            '-std=gnu++17', ('-I'+(Join-Path $repositoryRoot 'native_capture')), '-DUNICODE', '-D_UNICODE', '-DNOMINMAX', '-DWIN32_LEAN_AND_MEAN',
+            '-static', '-static-libgcc', '-static-libstdc++', '-luser32', '-lkernel32'
+        )
+    }
     $workflowTestSources = @(
         (Join-Path $repositoryRoot 'tests\native-workflow-tests.cpp'),
         (Join-Path $repositoryRoot 'native_editor\bmp_codec.cpp'),
@@ -63,7 +72,6 @@ if ($Tests) {
         (Join-Path $repositoryRoot 'src\capture_request_queue.cpp'),
         (Join-Path $repositoryRoot 'src\fullscreen_capture_adapter.cpp'),
         (Join-Path $repositoryRoot 'src\capture_paths.cpp'),
-        (Join-Path $repositoryRoot 'src\capture_color_context.cpp'),
         (Join-Path $repositoryRoot 'src\process_util.cpp'),
         (Join-Path $repositoryRoot 'src\localization.cpp')
     )
@@ -97,7 +105,7 @@ if ($LASTEXITCODE -ne 0) { throw "Icon resource compilation failed: $LASTEXITCOD
 $captureSources = @(
     'native_capture.cpp', 'capture_options.cpp', 'capture_bitmap.cpp',
     'capture_pipeline.cpp', 'bmp_output.cpp', 'clipboard_output.cpp',
-    'native_capture_backend.cpp', 'native_pipe_server.cpp',
+    'native_capture_backend.cpp', 'monitor_target.cpp', 'native_pipe_server.cpp',
     'selection_overlay.cpp', 'tone_map.cpp'
 ) | ForEach-Object { Join-Path $repositoryRoot (Join-Path 'native_capture' $_) }
 Invoke-NativeBuild -Sources $captureSources -Output (Join-Path $outputRoot 'HdrScreenshotCapture.exe') -Arguments @(
@@ -131,7 +139,7 @@ if ($NativeOnly) {
 
 $appSources = @(
     'screenshot_app.cpp', 'screenshot_settings.cpp', 'screenshot_window.cpp', 'localization.cpp', 'startup_registration.cpp',
-    'app_hotkeys.cpp', 'capture_paths.cpp', 'capture_color_context.cpp', 'capture_pipe.cpp', 'capture_request_queue.cpp',
+    'app_hotkeys.cpp', 'capture_paths.cpp', 'capture_pipe.cpp', 'capture_request_queue.cpp',
     'fullscreen_capture_adapter.cpp', 'editor_window_control.cpp', 'process_util.cpp',
     'registry_util.cpp', 'tray_icon.cpp', 'ui_dpi.cpp', 'ui_theme.cpp', 'ui_window.cpp'
 ) | ForEach-Object { Join-Path (Join-Path $repositoryRoot 'src') $_ }

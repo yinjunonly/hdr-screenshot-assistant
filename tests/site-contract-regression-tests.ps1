@@ -243,10 +243,10 @@ try {
         Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path) -replace '(?is)(<h1\b[^>]*>).*?(</h1>)', '${1}Get started.${2}')
     }
 
-    Assert-ContractRejects -Name 'homepage-missing-primary-screen-scope' -ExpectedError 'Landing page must disclose primary-screen capture' -Mutate {
+    Assert-ContractRejects -Name 'homepage-missing-pointer-display-scope' -ExpectedError 'Landing page must disclose pointer-display capture' -Mutate {
         param($fixtureRoot)
         $path = Join-Path $fixtureRoot 'docs\index.html'
-        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path) -replace '(?i)primary screen', 'all monitors')
+        Set-FixtureText -Path $path -Text ((Get-Content -Raw -LiteralPath $path) -replace '(?i)display under your pointer', 'all monitors')
     }
 
     Assert-ContractRejects -Name 'homepage-missing-calibrated-output-boundary' -ExpectedError 'Homepage must retain the calibrated output' -Mutate {

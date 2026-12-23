@@ -297,7 +297,7 @@ foreach ($language in @('en', 'zh')) {
     if ($content -notmatch 'href="styles\.css"' -or $content -notmatch 'hreflang="zh-CN"' -or $content -notmatch 'hreflang="en"') { throw "Landing page must retain local styling and language links: $pageName" }
 }
 $chinese = $htmlByName['zh-cn.html']
-if ($chinese -notmatch '<html lang="zh-CN">' -or $chinese -notmatch 'rel="canonical" href="https://yinjunonly\.github\.io/hdr-screenshot-assistant/zh-cn\.html"' -or $chinese -notmatch 'SDR PNG' -or $chinese -notmatch 'Windows HDR Calibration' -or $chinese -notmatch '\u4e3b\u663e\u793a\u5668\u540e\u8bf7\u91cd\u542f') { throw 'Chinese landing page must retain locale, canonical, demonstration, purchase and output boundaries.' }
+if ($chinese -notmatch '<html lang="zh-CN">' -or $chinese -notmatch 'rel="canonical" href="https://yinjunonly\.github\.io/hdr-screenshot-assistant/zh-cn\.html"' -or $chinese -notmatch 'SDR PNG' -or $chinese -notmatch 'Windows HDR Calibration' -or $chinese -notmatch '\u9f20\u6807\u6240\u5728') { throw 'Chinese landing page must retain locale, canonical, demonstration, purchase and output boundaries.' }
 foreach ($pageName in @('index.html', 'zh-cn.html')) {
     $note = [regex]::Match($htmlByName[$pageName], '(?is)<figcaption\b[^>]*class="comparison-note"[^>]*>(?<text>.*?)</figcaption>').Groups['text'].Value
     $patterns = if ($pageName -eq 'index.html') { @('capture|screenshot', 'same HDR scene', 'two .*tools') } else { @('\u622a\u56fe|\u622a\u5c4f', '\u540c\u4e00 HDR \u753b\u9762', '\u4e24\u79cd.*\u5de5\u5177') }
@@ -327,12 +327,12 @@ foreach ($pageName in @('index.html', 'zh-cn.html')) {
     $headlineText = [System.Net.WebUtility]::HtmlDecode(($headlines[0].Groups['text'].Value -replace '<[^>]+>', ' '))
     if ($headlineText -notmatch 'HDR' -or $headlineText -notmatch 'Screenshot|screenshots|\u622a\u56fe') { throw "Landing page headline must identify the HDR screenshot purpose: $pageName" }
     $lead = [regex]::Match($content, '(?is)<p\b[^>]*class="lead"[^>]*>(?<text>.*?)</p>').Groups['text'].Value -replace '<[^>]+>', ' '
-    $scope = if ($pageName -eq 'index.html') { 'primary screen' } else { '\u4e3b\u663e\u793a\u5668|\u4e3b\u5c4f' }
+    $scope = if ($pageName -eq 'index.html') { 'display under your pointer' } else { '\u9f20\u6807\u6240\u5728' }
     $copy = if ($pageName -eq 'index.html') { '\bcopy\b' } else { '\u590d\u5236' }
     $save = if ($pageName -eq 'index.html') { '\bsave\b' } else { '\u4fdd\u5b58|\u5b58\u6210' }
     $visibleParagraphs = ([regex]::Matches($content, '(?is)<p\b[^>]*>(?<text>.*?)</p>') | ForEach-Object { $_.Groups['text'].Value -replace '<[^>]+>', ' ' }) -join ' '
     $share = if ($pageName -eq 'index.html') { '\b(?:copy|paste)\b' } else { '\u590d\u5236|\u7c98\u8d34|\u8d34\u5230' }
-    if ($visibleParagraphs -notmatch $scope -or $visibleParagraphs -notmatch $copy -or $lead -notmatch $share -or $lead -notmatch $save -or $lead -notmatch 'PNG') { throw "Landing page must disclose primary-screen capture and introduce copy/paste or save PNG sharing: $pageName" }
+    if ($visibleParagraphs -notmatch $scope -or $visibleParagraphs -notmatch $copy -or $lead -notmatch $share -or $lead -notmatch $save -or $lead -notmatch 'PNG') { throw "Landing page must disclose pointer-display capture and introduce copy/paste or save PNG sharing: $pageName" }
 }
 if ($homepageContent -notmatch 'exact HDR reproduction is not guaranteed' -or $homepageContent -notmatch 'Does it preserve the full HDR image\?</summary><p>No\.' -or $homepageContent -notmatch 'does not replace Windows HDR Calibration') { throw 'Homepage must retain the calibrated output and full-HDR limitations.' }
 if ($homepageContent -notmatch 'in-memory|captured image') { throw 'Homepage must distinguish image tone adjustment from display controls.' }

@@ -12,8 +12,8 @@ $fixtures=@(
     @{Name='startup-tests';Sources=@('tests\startup-tests.cpp');Libraries=@('-lshell32','-ladvapi32','-lruntimeobject','-lole32')},
     @{Name='settings-transaction-tests';Sources=@('tests\settings-transaction-tests.cpp');Libraries=@('-ladvapi32')},
     @{Name='menu-theme-tests';Sources=@('tests\menu-theme-tests.cpp');Libraries=@('-ladvapi32','-luser32')},
-    @{Name='startup-host-tests';Sources=@('tests\startup-host-tests.cpp','src\capture_paths.cpp','src\fullscreen_capture_adapter.cpp','src\process_util.cpp','src\localization.cpp','src\capture_request_queue.cpp','src\capture_pipe.cpp','src\capture_color_context.cpp','src\editor_window_control.cpp');Libraries=@('-lshell32','-ladvapi32','-luser32')},
-    @{Name='isolated-command-tests';Sources=@('tests\command-tests.cpp','src\screenshot_settings.cpp','src\capture_request_queue.cpp','src\fullscreen_capture_adapter.cpp','src\capture_paths.cpp','src\capture_color_context.cpp','src\process_util.cpp','src\localization.cpp');Libraries=@('-lshell32','-ladvapi32','-luser32')}
+    @{Name='startup-host-tests';Sources=@('tests\startup-host-tests.cpp','src\capture_paths.cpp','src\fullscreen_capture_adapter.cpp','src\process_util.cpp','src\localization.cpp','src\capture_request_queue.cpp','src\capture_pipe.cpp','src\editor_window_control.cpp');Libraries=@('-lshell32','-ladvapi32','-luser32')},
+    @{Name='isolated-command-tests';Sources=@('tests\command-tests.cpp','src\screenshot_settings.cpp','src\capture_request_queue.cpp','src\fullscreen_capture_adapter.cpp','src\capture_paths.cpp','src\process_util.cpp','src\localization.cpp');Libraries=@('-lshell32','-ladvapi32','-luser32')}
 )
 foreach($fixture in $fixtures){
     $sources=@($fixture.Sources | ForEach-Object {Join-Path $repositoryRoot $_})

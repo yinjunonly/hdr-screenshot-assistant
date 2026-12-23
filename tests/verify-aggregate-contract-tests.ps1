@@ -22,6 +22,8 @@ function Get-ExpectedStages {
         @{ Name = 'native test build'; Invocation = "& (Join-Path `$repositoryRoot 'build.ps1') -Tests"; Result = '$nativeWorkflowBuildPassed'; Failure = 'Native workflow test build failed.' },
         @{ Name = 'command tests'; Invocation = "& (Join-Path `$repositoryRoot 'bin\command-tests.exe')"; Result = '$commandTestsPassed'; Failure = 'Command and settings tests failed.' },
         @{ Name = 'native workflow tests'; Invocation = "& (Join-Path `$repositoryRoot 'bin\native-workflow-tests.exe')"; Result = '$nativeWorkflowPassed'; Failure = 'Native workflow test failed.' },
+        @{ Name = 'monitor-backend-pipeline'; Invocation = "& (Join-Path `$repositoryRoot 'bin\monitor-backend-pipeline.exe')"; Result = '$monitorbackendpipelinePassed'; Failure = 'monitor-backend-pipeline failed.' },
+        @{ Name = 'monitor-backend-target'; Invocation = "& (Join-Path `$repositoryRoot 'bin\monitor-backend-target.exe')"; Result = '$monitorbackendtargetPassed'; Failure = 'monitor-backend-target failed.' },
         @{ Name = 'runtime cancellation tests'; Invocation = "& (Join-Path `$repositoryRoot 'bin\runtime-cancellation-tests.exe')"; Result = '$runtimeCancellationPassed'; Failure = 'Runtime cancellation tests failed.' }
     )
 }

@@ -6,7 +6,9 @@
 
 ## English
 
-Keep HDR on and reduce washed-out or blown-out screenshots. HDR Screenshot Assistant captures a region or your whole primary screen, then lets you copy or save a PNG that is easier to share. Add annotations or mosaic sensitive details when needed—all locally.
+**From version 1.0.2:** capture the display under your pointer, one display at a time.
+
+Keep HDR on and reduce washed-out or blown-out screenshots. HDR Screenshot Assistant captures a region or the whole display under your pointer, then lets you copy or save a PNG that is easier to share. Add annotations or mosaic sensitive details when needed—all locally.
 
 <a href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-en"><img src="docs/assets/store-badge-en.svg" alt="Get it from Microsoft" width="200"></a>
 
@@ -27,7 +29,7 @@ The same HDR scene captured with two screenshot tools. Output is tone-mapped SDR
 2. Add annotations or mosaic sensitive details in the editor if needed.
 3. Copy the image or save it as a PNG to share.
 
-For the whole primary screen, use **Ctrl+Alt+Shift+S**. Shortcuts are configurable; conflicts with another app may prevent registration.
+For the whole display under your pointer, use **Ctrl+Alt+Shift+S**. Shortcuts are configurable; conflicts with another app may prevent registration.
 
 ### Features
 
@@ -51,7 +53,7 @@ Open settings from the tray, choose region or fullscreen capture, or configure s
 
 Automatic clipboard copy and fullscreen editor are enabled by default and configurable. There is no capture-history browser or reopen-last action. Temporary BMPs support the current capture/editor workflow; they are not a private encrypted photo library.
 
-Multi-monitor limitation: restart the app after changing the primary display. The running capture helper does not dynamically switch its capture target to a newly selected primary display.
+Multi-monitor capture: place the pointer on the display you want to capture before starting. Region selection stays within that display; selections spanning displays are not supported.
 
 </details>
 
@@ -81,7 +83,9 @@ Source is [MIT](LICENSE), retaining upstream contributors' copyright. Adapted Fl
 
 ## 中文
 
-开着 HDR 截图，也不容易发白过曝。HDR Screenshot Assistant 不用先关 HDR，就能截取区域或整个主屏幕，减少截图发白和过曝，直接复制或保存便于分享的 PNG。需要时还能加标注、用马赛克遮住敏感信息，处理均在本机完成。
+**1.0.2 起：**截取鼠标所在显示器，每次截取一个屏幕。
+
+开着 HDR 截图，也不容易发白过曝。HDR Screenshot Assistant 不用先关 HDR，就能截取区域或鼠标所在的整个显示器，减少截图发白和过曝，直接复制或保存便于分享的 PNG。需要时还能加标注、用马赛克遮住敏感信息，处理均在本机完成。
 
 <a href="https://apps.microsoft.com/detail/9N9ZRJ2FKKS9?cid=github-readme-zh"><img src="docs/assets/store-badge-zh.svg" alt="从 Microsoft 获取" width="200"></a>
 
@@ -102,7 +106,7 @@ Source is [MIT](LICENSE), retaining upstream contributors' copyright. Adapted Fl
 2. 按需在编辑器中添加标注，或用马赛克遮住敏感信息。
 3. 复制图片，或保存为 PNG 后分享。
 
-截取整个主屏幕可按 **Ctrl+Alt+Shift+S**。快捷键可修改；被其他程序占用时可能无法注册。
+截取鼠标所在的整个显示器可按 **Ctrl+Alt+Shift+S**。快捷键可修改；被其他程序占用时可能无法注册。
 
 ### 功能与使用
 
@@ -126,7 +130,7 @@ Source is [MIT](LICENSE), retaining upstream contributors' copyright. Adapted Fl
 
 自动复制到剪贴板、全屏截图后打开编辑器默认开启，均可在设置中关闭。没有截图历史浏览器或“编辑上次截图”。
 
-多显示器限制：更改主显示器后，请退出并重新启动本应用；正在运行的截图辅助进程不会动态切换到新设定的主显示器。
+多显示器截图：启动截图前，将鼠标放在目标显示器上。区域框选限于该显示器，暂不支持跨屏框选。
 
 </details>
 

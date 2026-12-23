@@ -1,7 +1,7 @@
 #include "capture_request_queue.h"
 #include "fullscreen_capture_adapter.h"
 #include "capture_paths.h"
-#include "capture_color_context.h"
+#include "process_util.h"
 #include "screenshot_settings.h"
 #include "product_identity.h"
 #include "localization.h"
@@ -63,14 +63,24 @@ void QueueTests() {
 }
 void AdapterTests() {
     using namespace fullscreen_capture;
-    Expect(SdrWhiteArgumentFromLevel(0).empty(), "unavailable display context leaves native fallback");
-    Expect(SdrWhiteArgumentFromLevel(3500) == L"3.500" && SdrWhiteArgumentFromLevel(1001) == L"1.001",
-        "display white level uses native protocol units and fixed precision");
     const std::wstring image = L"C:\\capture space\\input.bmp", output = L"C:\\capture space\\output.png";
-    Expect(GetNativePipeName() == L"HdrScreenshotCapture", "independent native pipe identity");
+    Expect(GetNativePipeName() == L"HdrScreenshotCaptureMonitorV2", "independent native pipe identity");
     Expect(GetNativeHelperPath().find(L"HdrScreenshotCapture.exe") != std::wstring::npos, "colocated capture helper");
     Expect(BuildCaptureFilePipeCommand(2, image, L"") == L"capture-file\t2\t" + image, "file pipe protocol preserves spaced path");
     Expect(BuildFullscreenPipeCommand(1, image, L"80") == L"fullscreen-clip\t1\t" + image + L"\t80", "fullscreen pipe protocol");
+    const std::wstring device = L"\\\\.\\DISPLAY2";
+    const auto targetArg = L" --monitor-device " + QuoteCommandLineArgument(device);
+    Expect(WithMonitorDevice(L"capture", device) == L"capture" + targetArg, "CLI locks requested device");
+    Expect(WithMonitorDevice(L"", device).empty(), "missing helper remains missing");
+    Expect(WithMonitorDevice(L"legacy", L"") == L"legacy", "legacy command remains valid");
+    Expect(WithPipeMonitorDevice(BuildCaptureFilePipeCommand(2, image, L""), device, false) ==
+        L"capture-file\t2\t" + image + L"\t\t" + device, "empty white slot preserved before target");
+    Expect(WithPipeMonitorDevice(BuildFullscreenPipeCommand(1, image, L"3500"), device, true) ==
+        L"fullscreen-clip\t1\t" + image + L"\t3500\t" + device, "white slot and fullscreen target preserved");
+    Expect(WithMonitorDevice(BuildCaptureFileCommand(image, 1, L""), device).find(targetArg) != std::wstring::npos,
+        "fallback command locks same target");
+    Expect(WithMonitorDevice(BuildEditorSelectCommand(image, output, 2), device).find(targetArg) != std::wstring::npos,
+        "selection editor locks same target");
     auto select = BuildEditorSelectCommand(image, output, 2);
     Expect(select.find(L" --select-file \"" + image + L"\"") != std::wstring::npos, "region editor retains selection and quotes input");
     Expect(select.find(L" --output \"" + output + L"\"") != std::wstring::npos, "editor quotes output");

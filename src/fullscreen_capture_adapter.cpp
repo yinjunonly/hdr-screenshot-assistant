@@ -8,7 +8,7 @@ namespace fullscreen_capture {
 
 namespace {
 
-const wchar_t kNativePipeName[] = L"HdrScreenshotCapture";
+const wchar_t kNativePipeName[] = L"HdrScreenshotCaptureMonitorV2";
 
 std::wstring BuildCaptureCommand(const wchar_t* mode,
                                  const std::wstring& outputPath,
@@ -24,6 +24,12 @@ std::wstring BuildCaptureCommand(const wchar_t* mode,
 
 }  // namespace
 
+std::wstring WithMonitorDevice(const std::wstring& command, const std::wstring& device) {
+    return command.empty() || device.empty() ? command : command + L" --monitor-device " + QuoteCommandLineArgument(device);
+}
+std::wstring WithPipeMonitorDevice(const std::wstring& command, const std::wstring& device, bool hasWhite) {
+    return device.empty() ? command : command + (hasWhite ? L"\t" : L"\t\t") + device;
+}
 std::wstring GetNativeHelperPath() {
     return JoinPath(DirectoryFromPath(GetExePath()),
                     L"HdrScreenshotCapture.exe");

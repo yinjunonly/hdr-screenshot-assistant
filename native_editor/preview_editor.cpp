@@ -880,11 +880,13 @@ int ShowPreviewEditorWindow(HINSTANCE instance,
     if (!RegisterPreviewClass(instance) || !image.IsValid()) return 8;
     PreviewState state(options, std::move(image));
     RECT work{};
-    SystemParametersInfoW(SPI_GETWORKAREA, 0, &work, 0);
-    int workWidth = std::max(920L, work.right - work.left);
-    int workHeight = std::max(540L, work.bottom - work.top);
-    int width = std::min(1180, workWidth - 48);
-    int height = std::min(760, workHeight - 48);
+    MONITORINFOEXW target{};
+    if (TargetMonitorInfo(options, &target)) work = target.rcWork;
+    else return 8;
+    int workWidth = std::max(1L, work.right - work.left);
+    int workHeight = std::max(1L, work.bottom - work.top);
+    int width = std::max(1, std::min(1180, workWidth - 48));
+    int height = std::max(1, std::min(760, workHeight - 48));
     int x = work.left + (workWidth - width) / 2;
     int y = work.top + (workHeight - height) / 2;
     DWORD style = WS_POPUP | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX;

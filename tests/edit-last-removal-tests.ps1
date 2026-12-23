@@ -17,7 +17,7 @@ $slices=if($Slice -eq 'all') { @('host','commands','region') } else { @($Slice) 
 foreach($current in $slices) {
     $fixture=Join-Path $runDirectory ($current+'-synthetic')
     New-Item -ItemType Directory -Path $fixture | Out-Null
-    & $output $current $fixture --edit-file 'synthetic input.bmp' --output 'synthetic output.png' --recent-output (Join-Path $fixture 'region-result-obsolete.bmp') --skip-initial-copy --lang 7
+    & $output $current $fixture --edit-file 'synthetic input.bmp' --output 'synthetic output.png' --recent-output (Join-Path $fixture 'region-result-obsolete.bmp') --skip-initial-copy --lang 7 --monitor-device 'fixture-display'
     if($LASTEXITCODE -ne 0) { Write-Host "BEHAVIORAL_EXIT=$LASTEXITCODE SLICE=$current"; exit $LASTEXITCODE }
 }
 Write-Host 'BEHAVIORAL_EXIT=0'

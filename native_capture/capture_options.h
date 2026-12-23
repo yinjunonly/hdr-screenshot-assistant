@@ -5,6 +5,7 @@
 namespace native_capture {
 
 struct Options : CaptureRequest {
+    bool valid = true;
     bool server = false;
     bool serverOnce = false;
     bool selectRegion = false;

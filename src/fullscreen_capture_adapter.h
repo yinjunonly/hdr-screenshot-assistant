@@ -4,6 +4,8 @@
 
 namespace fullscreen_capture {
 
+std::wstring WithMonitorDevice(const std::wstring& command, const std::wstring& device);
+std::wstring WithPipeMonitorDevice(const std::wstring& command, const std::wstring& device, bool hasWhite);
 std::wstring GetNativeHelperPath();
 std::wstring GetEditorHelperPath();
 std::wstring GetNativePipeName();

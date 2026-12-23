@@ -10,7 +10,6 @@
 #include "localization.h"
 #include "app_hotkeys.h"
 #include "capture_paths.h"
-#include "capture_color_context.h"
 #include "capture_pipe.h"
 #include "capture_request_queue.h"
 #include "fullscreen_capture_adapter.h"
@@ -40,6 +39,14 @@ ScreenshotSettings g_settings;
 tray_icon::TrayIcon g_tray;
 capture_request::Queue g_regionCaptureRequests;
 bool g_pendingFullscreen = false;
+std::wstring g_pendingMonitorDevice;
+std::wstring CursorMonitorDevice() {
+    POINT cursor{};
+    if (!GetCursorPos(&cursor)) return L"";
+    MONITORINFOEXW info{}; info.cbSize = sizeof(info);
+    return GetMonitorInfoW(MonitorFromPoint(cursor, MONITOR_DEFAULTTONULL), &info)
+        ? info.szDevice : L"";
+}
 bool g_nativeCaptureServerStartAttempted = false;
 bool g_editorWarmupAttempted = false;
 bool g_recording = false;
@@ -77,13 +84,15 @@ struct CaptureResult {
     ScreenshotSettings settings;
     std::wstring path;
     std::wstring editCommand;
+    std::wstring monitorDevice;
 };
-std::wstring EditorCommand(bool fullscreen, const std::wstring& path, const ScreenshotSettings& settings) {
+std::wstring EditorCommand(bool fullscreen, const std::wstring& path, const ScreenshotSettings& settings, const std::wstring& monitorDevice) {
     const int language = ResolveUiLanguage(settings.language);
     auto command = fullscreen
         ? fullscreen_capture::BuildEditorEditCommand(path, capture_paths::ReplaceExtension(path, L".png"), language, !settings.copyToClipboard)
         : fullscreen_capture::BuildEditorSelectCommand(path, capture_paths::ReplaceExtension(path, L".png"), language);
     if (!command.empty() && !fullscreen && !settings.copyToClipboard) command += L" --skip-initial-copy";
+    command = fullscreen_capture::WithMonitorDevice(command, monitorDevice);
     return command;
 }
 void StartRegionCapture(HWND owner, std::uint64_t generation) {
@@ -93,21 +102,21 @@ void StartRegionCapture(HWND owner, std::uint64_t generation) {
     const int language = ResolveUiLanguage(settings.language);
     const auto path = fullscreen ? capture_paths::FullscreenNotificationBmpPath() : capture_paths::RegionEditBmpPath();
     const bool nativeCopy = fullscreen && settings.copyToClipboard && !settings.openEditor;
-    const UINT32 whiteLevel = ReadCaptureSdrWhiteLevel();
-    const auto whiteField = whiteLevel ? std::to_wstring(whiteLevel) : L"";
-    const auto whiteValue = SdrWhiteArgumentFromLevel(whiteLevel);
-    const auto whiteArgument = whiteValue.empty() ? L"" : L" --sdr-white " + whiteValue;
+    const auto monitorDevice = g_pendingMonitorDevice;
+    const std::wstring whiteField, whiteArgument;
     auto nativeCommand = nativeCopy
         ? fullscreen_capture::BuildFullscreenCommand(path, language, whiteArgument)
         : fullscreen_capture::BuildCaptureFileCommand(path, language, whiteArgument);
     auto pipeCommand = nativeCopy
         ? fullscreen_capture::BuildFullscreenPipeCommand(language, path, whiteField)
         : fullscreen_capture::BuildCaptureFilePipeCommand(language, path, whiteField);
-    auto editCommand = EditorCommand(fullscreen, path, settings);
+    nativeCommand = fullscreen_capture::WithMonitorDevice(nativeCommand, monitorDevice);
+    pipeCommand = fullscreen_capture::WithPipeMonitorDevice(pipeCommand, monitorDevice, false);
+    auto editCommand = EditorCommand(fullscreen, path, settings, monitorDevice);
     StartNativeCaptureHelperServer();
     StartNativeEditorWarmup();
     auto result = std::unique_ptr<CaptureResult>(new CaptureResult{
-        generation, fullscreen, false, false, nativeCommand.empty() || editCommand.empty(), settings, path, editCommand});
+        generation, fullscreen, false, false, nativeCommand.empty() || editCommand.empty(), settings, path, editCommand, monitorDevice});
     g_worker = std::thread([owner, nativeCommand, pipeCommand, result = std::move(result)]() mutable {
         if (!result->helperMissing && !g_stopping) {
             DWORD code = 1;
@@ -129,7 +138,7 @@ void StartRegionCapture(HWND owner, std::uint64_t generation) {
                 result->captured = completed && code == 0 && FileExists(fallbackPath);
                 if (result->captured) {
                     result->path = fallbackPath;
-                    result->editCommand = EditorCommand(result->fullscreen, fallbackPath, result->settings);
+                    result->editCommand = EditorCommand(result->fullscreen, fallbackPath, result->settings, result->monitorDevice);
                 }
             }
         }
@@ -140,6 +149,9 @@ void StartRegionCapture(HWND owner, std::uint64_t generation) {
 }
 void RequestCapture(bool fullscreen) {
     if (g_stopping) return;
+    const auto monitorDevice = CursorMonitorDevice();
+    if (monitorDevice.empty()) { Notify(TxtCaptureLaunchFailed); return; }
+    g_pendingMonitorDevice = monitorDevice;
     HideSettingsWindow();
     editor_window_control::CloseAll();
     g_pendingFullscreen = fullscreen;

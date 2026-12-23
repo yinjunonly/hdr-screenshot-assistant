@@ -525,6 +525,10 @@ void RestoreForeground(RegionState* state) {
 LRESULT CALLBACK RegionWndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
     RegionState* state = State(hwnd);
     switch (message) {
+    case WM_DISPLAYCHANGE:
+    case WM_DPICHANGED:
+        DestroyWindow(hwnd);
+        return 0;
     case WM_NCCREATE: {
         auto* create = reinterpret_cast<CREATESTRUCTW*>(lParam);
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(create->lpCreateParams));
@@ -782,13 +786,6 @@ bool RegisterRegionClass(HINSTANCE instance) {
     return atom != 0 || GetLastError() == ERROR_CLASS_ALREADY_EXISTS;
 }
 
-RECT PrimaryMonitorRect() {
-    HMONITOR monitor = MonitorFromWindow(GetDesktopWindow(), MONITOR_DEFAULTTOPRIMARY);
-    MONITORINFO info{};
-    info.cbSize = sizeof(info);
-    if (GetMonitorInfoW(monitor, &info)) return info.rcMonitor;
-    return RECT{0, 0, GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)};
-}
 
 }  // namespace
 
@@ -799,7 +796,11 @@ int ShowRegionSelectionWindow(HINSTANCE instance,
     UINT imageWidth = image.width;
     UINT imageHeight = image.height;
     RegionState state(options, std::move(image));
-    RECT monitor = PrimaryMonitorRect();
+    MONITORINFOEXW target{};
+    if (!TargetMonitorInfo(options, &target)) return 8;
+    RECT monitor = target.rcMonitor;
+    if (!options.monitorDevice.empty() && (monitor.right - monitor.left != static_cast<LONG>(imageWidth) ||
+        monitor.bottom - monitor.top != static_cast<LONG>(imageHeight))) return 8;
     int width = static_cast<int>(imageWidth);
     int height = static_cast<int>(imageHeight);
     HWND hwnd = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW,

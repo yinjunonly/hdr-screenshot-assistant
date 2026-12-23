@@ -41,6 +41,12 @@ bool ParseEditorOptions(EditorOptions* options, std::wstring* error) {
         } else if ((name == L"--select-file" || name == L"--edit-file") && index + 1 < count) {
             options->selectMode = name == L"--select-file";
             options->imagePath = args[++index];
+        } else if (name == L"--monitor-device") {
+            if (index + 1 >= count || !args[index + 1][0] || args[index + 1][0] == L'-') {
+                LocalFree(args);
+                return Fail(L"Missing monitor device.", error);
+            }
+            options->monitorDevice = args[++index];
         } else if (name == L"--output" && index + 1 < count) {
             options->outputPath = args[++index];
         } else if (name == L"--lang" && index + 1 < count) {
